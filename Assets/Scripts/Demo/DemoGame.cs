@@ -13,9 +13,11 @@ using UnityEngine.UI;
 public class DemoGame : MonoBehaviour
 {
     const float FadeTime = 0.25f; // lo que tarda el fundido a negro, en segundos
+    static readonly string[] LevelNames = { "Fácil", "Normal", "Difícil" };
 
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
+    [SerializeField] TMP_InputField seedInput; // para repetir un caso
     [SerializeField] GameObject hud;
     [SerializeField] GameObject notebookScreen;
     [SerializeField] GameObject endScreen;
@@ -38,6 +40,8 @@ public class DemoGame : MonoBehaviour
     CaseDefinition currentCase;
     Solution solution;
     HumanResult humanResult;
+    int currentLevel;
+    int currentSeed;
     List<int> found = new List<int>();         // las pistas encontradas, en el orden en que se encuentran
     List<string> sources = new List<string>(); // quién o qué dio cada una
     int current;        // la sala en la que está el jugador
@@ -116,8 +120,11 @@ public class DemoGame : MonoBehaviour
     // Los botones de nivel pasan 0 para fácil, 1 para normal y 2 para difícil
     public void StartGame(int level)
     {
-        // Si el caso no sale o sus pistas no caben en el campus se prueba con la semilla siguiente
-        int seed = Random.Range(1, 100000);
+        // La semilla que haya escrito el jugador o una al azar. Si el caso no sale o sus pistas no caben
+        // en el campus se prueba con la siguiente
+        int seed;
+        if (!int.TryParse(seedInput.text, out seed))
+            seed = Random.Range(1, 100000);
         GeneratedCase generated = null;
         CluePlacement placement = null;
         while (placement == null)
@@ -131,11 +138,13 @@ public class DemoGame : MonoBehaviour
         currentCase = generated.Case;
         solution = generated.Solution;
         humanResult = generated.Human;
+        currentLevel = level;
+        currentSeed = seed;
 
         // libreta en blanco, las pistas repartidas y solo los botones de acusar de los que salen en el caso
         found.Clear();
         sources.Clear();
-        notebook.Setup(currentCase, found, sources);
+        notebook.Setup(currentCase, found, sources, "Caso " + seed + ", " + LevelNames[level]);
         PlaceClues(placement);
         for (int i = 0; i < accuseButtons.Length; i++)
             accuseButtons[i].SetActive(currentCase.Suspects.Contains(CaseGenerator.SuspectNames[i]));
@@ -332,6 +341,7 @@ public class DemoGame : MonoBehaviour
         text += "\nHas encontrado " + found.Count + " de " + currentCase.Clues.Count + " pistas.";
         text += "\nEl solucionador humano resuelve este caso en " + humanResult.Steps.Count
             + " pasos, con una dificultad de " + humanResult.TotalCost() + ".";
+        text += "\nPara repetirlo, escribe la semilla " + currentSeed + " al empezar y elige " + LevelNames[currentLevel] + ".";
         endText.text = text;
 
         notebookScreen.SetActive(false);

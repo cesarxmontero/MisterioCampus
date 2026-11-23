@@ -18,15 +18,17 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     const string CrossedColor = "#9A90A8"; // gris claro, tachado
 
     CaseDefinition currentCase;
+    string title; // por ej. "Caso 48213, Normal"
     List<int> found;
     List<string> sources;
     bool[,] crossedPlace;    // [sospechoso, lugar]
     bool[,] crossedActivity; // [sospechoso, actividad]
 
     // Deja la libreta en blanco para este caso. foundClues y foundSources son las listas que va llenando el juego
-    public void Setup(CaseDefinition c, List<int> foundClues, List<string> foundSources)
+    public void Setup(CaseDefinition c, List<int> foundClues, List<string> foundSources, string caseTitle)
     {
         currentCase = c;
+        title = caseTitle;
         found = foundClues;
         sources = foundSources;
         crossedPlace = new bool[c.Suspects.Count, c.Places.Count];
@@ -65,7 +67,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     // Cada pista sale con quién o qué la dio, por ejemplo "Josep estaba en una videollamada. (Josep)"
     void WriteClues()
     {
-        string text = "<color=" + HeaderColor + "><b>Pistas</b></color>  <size=80%>" + found.Count + " de " + currentCase.Clues.Count + "</size>\n";
+        string text = "<color=" + HeaderColor + "><b>Pistas</b></color>  <size=80%>" + found.Count + " de " + currentCase.Clues.Count + "  ·  " + title + "</size>\n";
         text += "<size=85%><i>Quien estaba en la biblioteca a las 23:00 robó el libro. Cada uno estaba en un sitio distinto y haciendo algo distinto.</i></size>\n\n";
         if (found.Count == 0)
             text += "Todavía no has encontrado ninguna. Busca por el campus.";
