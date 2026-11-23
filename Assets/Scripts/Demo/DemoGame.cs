@@ -8,8 +8,8 @@ using UnityEngine.InputSystem;
 using UnityEngine.UI;
 
 // La partida. Al empezar se elige el nivel, se genera un caso nuevo y sus pistas se reparten por el campus
-// El jugador anda con A y D. Con E habla con los sospechosos, mira los objetos y cruza las puertas
-// Las pistas se apuntan en la libreta que se abre con Tab y desde ella se acusa
+// El jugador anda con A y D. Con E habla con los sospechosos, mira los indicios y cruza las puertas
+// Las pistas se apuntan en la libreta, que se abre con Tab, y desde ella se presenta el informe
 public class DemoGame : MonoBehaviour
 {
     const float FadeTime = 0.25f; // lo que tarda el fundido a negro, en segundos
@@ -17,7 +17,7 @@ public class DemoGame : MonoBehaviour
 
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
-    [SerializeField] TMP_InputField seedInput; // para repetir un caso
+    [SerializeField] TMP_InputField seedInput; // para repetir un caso, en la pantalla de inicio
     [SerializeField] GameObject hud;
     [SerializeField] GameObject notebookScreen;
     [SerializeField] GameObject endScreen;
@@ -34,7 +34,6 @@ public class DemoGame : MonoBehaviour
 
     [Header("Libreta y final")]
     [SerializeField] Notebook notebook;
-    [SerializeField] GameObject[] accuseButtons; 
     [SerializeField] TMP_Text endText;
 
     CaseDefinition currentCase;
@@ -60,7 +59,7 @@ public class DemoGame : MonoBehaviour
         if (keyboard == null || changingPlace)
             return;
 
-        // En la pantalla de inicio y en la final, E empieza en normal
+        // En la pantalla de inicio E empieza en normal, y en la final vuelve al inicio
         if (startScreen.activeSelf)
         {
             if (keyboard.eKey.wasPressedThisFrame)
@@ -120,8 +119,8 @@ public class DemoGame : MonoBehaviour
     // Los botones de nivel pasan 0 para fácil, 1 para normal y 2 para difícil
     public void StartGame(int level)
     {
-        // La semilla que haya escrito el jugador o una al azar. Si el caso no sale o sus pistas no caben
-        // en el campus se prueba con la siguiente
+        // La semilla que haya escrito el jugador o una al azar. Si el caso no sale o sus pistas
+        // no caben en el campus se prueba con la siguiente
         int seed;
         if (!int.TryParse(seedInput.text, out seed))
             seed = Random.Range(1, 100000);
@@ -141,13 +140,11 @@ public class DemoGame : MonoBehaviour
         currentLevel = level;
         currentSeed = seed;
 
-        // libreta en blanco, las pistas repartidas y solo los botones de acusar de los que salen en el caso
+        // libreta en blanco y las pistas repartidas por el campus
         found.Clear();
         sources.Clear();
         notebook.Setup(currentCase, found, sources, "Caso " + seed + ", " + LevelNames[level]);
         PlaceClues(placement);
-        for (int i = 0; i < accuseButtons.Length; i++)
-            accuseButtons[i].SetActive(currentCase.Suspects.Contains(CaseGenerator.SuspectNames[i]));
 
         startScreen.SetActive(false);
         hud.SetActive(true);
@@ -161,7 +158,7 @@ public class DemoGame : MonoBehaviour
     }
 
     // Campus
-    
+
     // Da a cada sospechoso sus pistas y pone los indicios en los huecos de cada sala. Lo que sobra se esconde
     // El true es para que también encuentre los de las salas apagadas
     void PlaceClues(CluePlacement placement)
@@ -190,6 +187,7 @@ public class DemoGame : MonoBehaviour
             }
         }
     }
+
     void ShowPlace()
     {
         for (int i = 0; i < places.Length; i++)
@@ -265,6 +263,7 @@ public class DemoGame : MonoBehaviour
         }
         return -1;
     }
+
     // Cruza una puerta. Funde a negro, cambia de sala y deja al jugador junto a la puerta que lleva de vuelta.
     IEnumerator GoThrough(Door door)
     {
@@ -304,7 +303,7 @@ public class DemoGame : MonoBehaviour
         fade.color = new Color(0f, 0f, 0f, alpha);
     }
 
-    // Llibreta
+    // Libreta
 
     public void OpenNotebook()
     {
@@ -321,26 +320,54 @@ public class DemoGame : MonoBehaviour
         Deselect();
     }
 
-    // Final. Los botones de acusar pasan su número en CaseGenerator.SuspectNames
-    public void Accuse(int button)
+    // El botón de presentar el informe. Si falta algo o no cuadra con las reglas se avisa en la libreta
+    public void PresentReport()
     {
-        int suspect = currentCase.Suspects.IndexOf(CaseGenerator.SuspectNames[button]);
+        string problem = notebook.Report.Problem(currentCase);
+        if (problem != null)
+        {
+            notebook.ShowProblem(problem);
+            return;
+        }
+        ShowResolution(notebook.Report);
+    }
+
+    // Final. Los aciertos y errores del informe, lo que pasó de verdad y cómo se resolvía,
+    // que son los pasos del solucionador humano
+    void ShowResolution(Report report)
+    {
         int culprit = solution.WhoWasIn(currentCase.CrimePlace);
+        int mistakes = report.Mistakes(solution);
 
         string text;
-        if (suspect == culprit)
-            text = "<size=130%><b>¡Has acertado!</b></size>\n" + Story(culprit) + " Fue quien robó el libro.\n\n";
+        if (mistakes == 0)
+            text = "<size=130%><b>¡Caso resuelto!</b></size>\n";
+        else if (mistakes == 1)
+            text = "<size=130%><b>El informe tiene 1 error</b></size>\n";
         else
-            text = "<size=130%><b>No fue " + currentCase.Suspects[suspect] + "</b></size>\n" + Story(suspect)
-                + " Quien robó el libro fue " + currentCase.Suspects[culprit] + ".\n\n";
+            text = "<size=130%><b>El informe tiene " + mistakes + " errores</b></size>\n";
 
-        text += "<b>Lo que pasó esa noche</b>\n";
+        text += "Quien robó el libro fue " + currentCase.Suspects[culprit] + ".";
+        if (report.Culprit(currentCase) != culprit)
+            text += " Tu informe decía que fue " + currentCase.Suspects[report.Culprit(currentCase)] + ".";
+
+        // al lado de cada uno, si estaba bien o lo que puso el jugador
+        text += "\n\n<b>Lo que pasó esa noche</b>\n";
         for (int s = 0; s < currentCase.Suspects.Count; s++)
-            text += Story(s) + "\n";
+        {
+            text += Story(s) + "  <size=80%>";
+            if (report.PlaceOf[s] == solution.PlaceOf[s] && report.ActivityOf[s] == solution.ActivityOf[s])
+                text += "Bien.";
+            else
+                text += "Pusiste " + currentCase.Places[report.PlaceOf[s]] + " " + currentCase.Activities[report.ActivityOf[s]] + ".";
+            text += "</size>\n";
+        }
 
-        text += "\nHas encontrado " + found.Count + " de " + currentCase.Clues.Count + " pistas.";
-        text += "\nEl solucionador humano resuelve este caso en " + humanResult.Steps.Count
-            + " pasos, con una dificultad de " + humanResult.TotalCost() + ".";
+        text += "\n<b>Cómo se resolvía</b>  <size=80%>" + humanResult.Steps.Count + " pasos, dificultad "
+            + humanResult.TotalCost() + "</size>\n<size=80%>";
+        for (int i = 0; i < humanResult.Steps.Count; i++)
+            text += (i + 1) + ". " + humanResult.Steps[i].Text + "\n";
+        text += "</size>\nHas encontrado " + found.Count + " de " + currentCase.Clues.Count + " pistas.";
         text += "\nPara repetirlo, escribe la semilla " + currentSeed + " al empezar y elige " + LevelNames[currentLevel] + ".";
         endText.text = text;
 
@@ -348,6 +375,7 @@ public class DemoGame : MonoBehaviour
         hud.SetActive(false);
         endScreen.SetActive(true);
         player.CanMove = false;
+        Deselect();
     }
 
     // Por ejemplo "Ari estaba en la biblioteca estudiando."
@@ -371,7 +399,7 @@ public class DemoGame : MonoBehaviour
     }
 
     // Cada sala mide 19,2 x 10,8 unidades. Si la ventana es más estrecha que 16:9 se aleja la cámara
-    // pra que la sala se vea entera de lado a lado
+    // para que la sala se vea entera de lado a lado
     static void FitCamera()
     {
         Camera cam = Camera.main;
