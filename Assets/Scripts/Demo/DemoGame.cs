@@ -116,6 +116,12 @@ public class DemoGame : MonoBehaviour
         SetFade(0f);
     }
 
+    // El botón de salir de la pantalla de inicio
+    public void Quit()
+    {
+        Application.Quit();
+    }
+
     // Los botones de nivel pasan 0 para fácil, 1 para normal y 2 para difícil
     public void StartGame(int level)
     {
