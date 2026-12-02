@@ -43,6 +43,18 @@ namespace Misterio.Core
             return result;
         }
 
+        // Lo que se saca de las pistas del caso hasta que ya no se puede deducir nada más
+        public static CaseGrid Deduce(CaseDefinition c)
+        {
+            CaseGrid grid = new CaseGrid(c.Suspects.Count, c.Places.Count, c.Activities.Count);
+            while (!IsSolved(grid) && !grid.HasEmptyRow())
+            {
+                if (NextStep(c, grid) == null)
+                    break; // atascado
+            }
+            return grid;
+        }
+
         // Prueba las técnicas en orden y devuelve el primer paso que encuentre
         static Step NextStep(CaseDefinition c, CaseGrid grid)
         {

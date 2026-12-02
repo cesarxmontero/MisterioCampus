@@ -180,5 +180,29 @@ namespace Misterio.Tests
             }
             return c;
         }
+        
+        [Test]
+        public void Deduce_WithAllClues_GetsTheSolution()
+        {
+            CaseGrid grid = HumanSolver.Deduce(ExampleCases.Basic());
+
+            CollectionAssert.AreEqual(new[] { 2, 0, 3, 1 }, grid.ToSolution().PlaceOf);
+            CollectionAssert.AreEqual(new[] { 2, 0, 3, 1 }, grid.ToSolution().ActivityOf);
+        }
+
+        [Test]
+        public void Deduce_WithSomeClues_StopsHalfway()
+        {
+            // Solo "Luna estaba en la residencia" y "Quien estaba en la residencia estaba leyendo"
+            CaseDefinition c = ExampleCases.Basic();
+            c.Clues = new List<Clue> { c.Clues[5], c.Clues[4] };
+            CaseGrid grid = HumanSolver.Deduce(c);
+
+            Assert.AreEqual(3, grid.OnlyOption(2, Category.Place));    // Luna en la residencia
+            Assert.AreEqual(3, grid.OnlyOption(2, Category.Activity)); // y leyendo
+            Assert.AreEqual(-1, grid.OnlyOption(0, Category.Place));   // de Josep no se sabe dónde estaba
+            Assert.IsFalse(grid.IsPossible(0, Category.Place, 3));     // pero en la residencia no
+        }
+
     }
 }

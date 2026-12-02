@@ -43,5 +43,19 @@ namespace Misterio.Tests
             Assert.IsTrue(easy.MaxCost < normal.MinCost);
             Assert.IsTrue(normal.MaxCost < hard.MinCost);
         }
+
+        [Test]
+        public void Levels_HarderKeepMoreClues()
+        {
+            LevelSettings easy = LevelSettings.For(Difficulty.Easy);
+            LevelSettings normal = LevelSettings.For(Difficulty.Normal);
+            LevelSettings hard = LevelSettings.For(Difficulty.Hard);
+
+            Assert.IsTrue(easy.Confrontations >= 1);
+            Assert.IsTrue(easy.Confrontations < normal.Confrontations);
+            Assert.IsTrue(normal.Confrontations < hard.Confrontations);
+            Assert.IsTrue(hard.Confrontations <= hard.Suspects); // como mucho una por sospechoso
+        }
+
     }
 }
