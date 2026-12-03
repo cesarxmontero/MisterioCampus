@@ -185,8 +185,8 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         foreach (Confrontation confrontation in kept)
         {
             if (!found.Contains(confrontation.Clue))
-                text += "\n<size=80%><b>" + currentCase.Suspects[confrontation.Suspect] + "</b> se guarda algo. Te lo dirá si sabes "
-                    + confrontation.Question() + ".</size>";
+                text += "\n<size=80%><b>" + currentCase.Suspects[confrontation.Suspect] + "</b> se guarda algo. Te lo dirá si le dices "
+                    + confrontation.Question(currentCase) + ".</size>";
         }
 
         if (problem != null)

@@ -2,11 +2,12 @@ using System.Collections.Generic;
 
 namespace Misterio.Core
 {
-    // Elige que pistas se guardan los sospechosos y que dato hay que demostrarles para que las den
+    // Elige qué pistas se guardan los sospechosos y qué dato preguntan para darlas
     public static class Confrontations
     {
         const int MaxAttempts = 100; // repartos que se prueban antes de esconder una pista menos
-
+        static readonly Category[] Categories = { Category.Place, Category.Activity };
+        
         // Pasa count indicios a sospechosos que solo dan una pista, como segunda pista guardada
         // Si no sale con count prueba con menos. Cambia el reparto y devuelve las confrontaciones
         // en un orden en el que se pueden abrir una detrás de otra
@@ -32,7 +33,7 @@ namespace Misterio.Core
                 {
                     CaseGenerator.Shuffle(holders, random);
                     CaseGenerator.Shuffle(evidence, random);
-                    List<Confrontation> plan = TryPlan(c, placement, holders.GetRange(0, k), evidence.GetRange(0, k));
+                    List<Confrontation> plan = TryPlan(c, placement, holders.GetRange(0, k), evidence.GetRange(0, k), random);
                     if (plan != null)
                     {
                         Apply(placement, plan);
@@ -44,7 +45,7 @@ namespace Misterio.Core
         }
 
         // Abre las pistas guardadas una a una, cada vez la de alguien de quien ya se puede deducir
-        static List<Confrontation> TryPlan(CaseDefinition c, CluePlacement placement, List<int> holders, List<int> kept)
+        static List<Confrontation> TryPlan(CaseDefinition c, CluePlacement placement, List<int> holders, List<int> kept, System.Random random)
         {
             List<int> open = new List<int>(); // las pistas a la vista
             for (int i = 0; i < c.Clues.Count; i++)
@@ -64,7 +65,7 @@ namespace Misterio.Core
                 int done = -1;
                 foreach (int i in waiting)
                 {
-                    next = MakeIfKnown(c, placement, grid, holders[i], kept[i]);
+                    next = Choose(c, placement, grid, open, holders[i], kept[i], random);
                     if (next != null)
                     {
                         done = i;
@@ -80,24 +81,44 @@ namespace Misterio.Core
             return plan;
         }
 
-        // La confrontación con un dato del sospechoso que ya se sabe con lo deducido. 
-        // La biblioteca no se puede pedir por temas narrativos
-        static Confrontation MakeIfKnown(CaseDefinition c, CluePlacement placement, CaseGrid grid, int suspect, int clue)
+        // Elige qué pregunta el sospechoso
+        static Confrontation Choose(CaseDefinition c, CluePlacement placement, CaseGrid grid, List<int> open, int holder, int clue, System.Random random)
         {
-            int place = grid.OnlyOption(suspect, Category.Place);
-            if (place != -1 && place != c.CrimePlace && !SaysIt(c, placement, suspect, Category.Place, place))
-                return new Confrontation(suspect, clue, Category.Place, place);
-            int activity = grid.OnlyOption(suspect, Category.Activity);
-            if (activity != -1 && !SaysIt(c, placement, suspect, Category.Activity, activity))
-                return new Confrontation(suspect, clue, Category.Activity, activity);
+            List<Confrontation> deduced = new List<Confrontation>();
+            List<Confrontation> stated = new List<Confrontation>();
+            for (int target = 0; target < c.Suspects.Count; target++)
+            {
+                foreach (Category category in Categories)
+                {
+                    int value = grid.OnlyOption(target, category);
+                    if (value == -1 || (category == Category.Place && value == c.CrimePlace))
+                        continue;
+                    if (Stated(c, placement.BySuspect[holder], target, category, value))
+                        continue;
+                    Confrontation option = new Confrontation(holder, clue, target, category, value);
+                    if (Stated(c, open, target, category, value))
+                        stated.Add(option);
+                    else
+                        deduced.Add(option);
+                }
+            }
+            if (deduced.Count > 0)
+                return deduced[random.Next(deduced.Count)];
+            if (stated.Count > 0)
+                return stated[random.Next(stated.Count)];
             return null;
         }
 
-        // true si es lo que dice el sospechoso de sí mismo en la pista que ya da (no tiene sentido)
-        static bool SaysIt(CaseDefinition c, CluePlacement placement, int suspect, Category category, int value)
+        // true si alguna de esas pistas lo dice tal cual
+        static bool Stated(CaseDefinition c, List<int> clues, int target, Category category, int value)
         {
-            SuspectClue own = c.Clues[placement.BySuspect[suspect][0]] as SuspectClue;
-            return own != null && own.Positive && own.Suspect == suspect && own.Category == category && own.Value == value;
+            foreach (int i in clues)
+            {
+                SuspectClue clue = c.Clues[i] as SuspectClue;
+                if (clue != null && clue.Positive && clue.Suspect == target && clue.Category == category && clue.Value == value)
+                    return true;
+            }
+            return false;
         }
 
         // Cada pista guardada sale de su hueco y pasa a ser la segunda de su sospechoso

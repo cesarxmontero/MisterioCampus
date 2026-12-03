@@ -24,7 +24,7 @@ namespace Misterio.Tests
             test.CrimePlace = c.CrimePlace;
             foreach (int clue in clues)
                 test.Clues.Add(c.Clues[clue]);
-            test.Clues.Add(new SuspectClue(confrontation.Suspect, confrontation.Category, confrontation.Value, false));
+            test.Clues.Add(new SuspectClue(confrontation.Target, confrontation.Category, confrontation.Value, false));
             return BruteForce.Count(test) == 0;
         }
 
@@ -57,9 +57,15 @@ namespace Misterio.Tests
                     List<int> clues = placement.BySuspect[confrontation.Suspect];
                     Assert.AreEqual(2, clues.Count, where);
                     Assert.AreEqual(confrontation.Clue, clues[1], where);
-                    Assert.AreEqual(confrontation.Value, generated.Solution.Get(confrontation.Suspect, confrontation.Category), where);
+                    Assert.AreEqual(confrontation.Value, generated.Solution.Get(confrontation.Target, confrontation.Category), where);
                     if (confrontation.Category == Category.Place)
                         Assert.AreNotEqual(c.CrimePlace, confrontation.Value, where);
+
+                    // no pregunta lo mismo que acaba de decir en su primera pista
+                    SuspectClue own = c.Clues[clues[0]] as SuspectClue;
+                    Assert.IsFalse(own != null && own.Positive && own.Suspect == confrontation.Target
+                        && own.Category == confrontation.Category && own.Value == confrontation.Value, where);
+
 
                     // y se sabe con lo que ya está a la vista sin contar con ella ni con las que vienen después
                     Assert.IsTrue(IsCertain(c, open, confrontation), where);
@@ -111,9 +117,37 @@ namespace Misterio.Tests
             {
                 Assert.AreEqual(first[i].Suspect, second[i].Suspect);
                 Assert.AreEqual(first[i].Clue, second[i].Clue);
+                Assert.AreEqual(first[i].Target, second[i].Target);                
                 Assert.AreEqual(first[i].Category, second[i].Category);
                 Assert.AreEqual(first[i].Value, second[i].Value);
             }
+        }
+
+        [Test]
+        public void GeneratedCases_AskAboutThemselvesAndAboutOthers()
+        {
+            int self = 0, others = 0;
+            for (int seed = 0; seed < 200; seed++)
+            {
+                GeneratedCase generated;
+                CluePlacement placement;
+                foreach (Confrontation confrontation in Plan(Difficulty.Normal, seed, out generated, out placement))
+                {
+                    if (confrontation.Target == confrontation.Suspect)
+                        self++;
+                    else
+                        others++;
+                }
+            }
+            Assert.IsTrue(self > 0 && others > 0, "por sí mismo " + self + ", por otros " + others);
+        }
+
+        [Test]
+        public void Question_SaysTheNameOnlyWhenItIsSomeoneElse()
+        {
+            CaseDefinition c = ExampleCases.Basic();
+            Assert.AreEqual("dónde estaba a las 23:00", new Confrontation(0, 4, 0, Category.Place, 1).Question(c));
+            Assert.AreEqual("qué hacía Luna a las 23:00", new Confrontation(0, 4, 2, Category.Activity, 1).Question(c));
         }
 
         [Test]

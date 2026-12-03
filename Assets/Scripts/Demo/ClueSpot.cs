@@ -17,6 +17,7 @@ public class ClueSpot : Interactable
     public string Source => source;
     public List<int> Clues => clues;
     public bool IsEvidence => drawings.Length > 0;
+    public Vector3 Head => dot.position; // donde sale su burbuja
 
     void Update()
     {

@@ -280,12 +280,13 @@ public class DemoGame : MonoBehaviour
     // El sospechoso solo da la pista que se guarda si el informe dice bien el dato que pide
     string Confront(Confrontation kept)
     {
-        int said = notebook.Report.PlaceOf[kept.Suspect];
+        int said = notebook.Report.PlaceOf[kept.Target];
         if (kept.Category == Category.Activity)
-            said = notebook.Report.ActivityOf[kept.Suspect];
+            said = notebook.Report.ActivityOf[kept.Target];
 
         if (said == -1)
-            return "No pienso decir nada más.\n<size=80%>Si sabes " + kept.Question() + ", ponlo en el informe y vuelve.";
+            return "No pienso decir nada más.\n<size=80%>Si sabes " + kept.Question(currentCase) + ", ponlo en el informe y vuelve.";
+        
         if (said != kept.Value)
         {
             failedConfrontations++;

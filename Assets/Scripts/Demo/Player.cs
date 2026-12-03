@@ -8,8 +8,8 @@ public class Player : MonoBehaviour
     [SerializeField] float speed = 5f;   // unidades por segundo
     [SerializeField] float limit = 8.9f; // hasta dónde puede llegar desde el centro de la sala
 
-    public bool CanMove; // se apaga cuando hay una pantalla encima, como la libreta
-
+    public bool CanMove; // se apaga cuando hay una pantalla encima como la libreta
+    public Vector3 Head => new Vector3(transform.position.x, sprite.bounds.max.y, 0f);  // donde sale su burbuja
     SpriteRenderer sprite;
     float baseY;
     float walkTime;
