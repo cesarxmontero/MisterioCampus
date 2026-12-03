@@ -43,6 +43,9 @@ public class DemoGame : MonoBehaviour
     int currentSeed;
     List<int> found = new List<int>();         // las pistas encontradas, en el orden en que se encuentran
     List<string> sources = new List<string>(); // quién o qué dio cada una
+    List<Confrontation> confrontations = new List<Confrontation>(); // las pistas que se guardan los sospechosos
+    List<Confrontation> warned = new List<Confrontation>();  // las que el jugador ya sabe que se guardan
+    int failedConfrontations;
     int current;        // la sala en la que está el jugador
     bool changingPlace; // true mientras dura el fundido
 
@@ -146,10 +149,15 @@ public class DemoGame : MonoBehaviour
         currentLevel = level;
         currentSeed = seed;
 
+        // algunos sospechosos pasan a guardarse un indicio
+        confrontations = Confrontations.Plan(currentCase, placement, LevelSettings.For((Difficulty)level).Confrontations, seed);
+        warned.Clear();
+        failedConfrontations = 0;
+
         // libreta en blanco y las pistas repartidas por el campus
         found.Clear();
         sources.Clear();
-        notebook.Setup(currentCase, found, sources, "Caso " + seed + ", " + LevelNames[level]);
+        notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
         PlaceClues(placement);
 
         startScreen.SetActive(false);
@@ -242,32 +250,85 @@ public class DemoGame : MonoBehaviour
     void Talk(ClueSpot spot)
     {
         int clue = NextClue(spot);
+        Confrontation kept = KeptBy(spot);
         string text = "<b>" + spot.Source + "</b>   ";
-        if (clue == -1)
-        {
-            clue = spot.Clues[spot.Clues.Count - 1];
-            text += currentCase.Clues[clue].GetText(currentCase) + "\n<size=80%>Esto ya lo tienes en la libreta.";
-        }
-        else
+        if (clue != -1)
         {
             found.Add(clue);
             sources.Add(spot.Source);
             text += currentCase.Clues[clue].GetText(currentCase) + "\n<size=80%>Pista " + found.Count + " de "
                 + currentCase.Clues.Count + " en la libreta.";
+
+            // si ya solo le queda la que se guarda, lo dice
+            if (kept != null && NextClue(spot) == -1)
+            {
+                warned.Add(kept);
+                text += " " + spot.Source + " se guarda algo más.";
+            }
         }
-        spot.MarkFound(NextClue(spot) == -1);
+        else if (kept != null)
+            text += Confront(kept);
+        else
+        {
+            clue = spot.Clues[spot.Clues.Count - 1];
+            text += currentCase.Clues[clue].GetText(currentCase) + "\n<size=80%>Esto ya lo tienes en la libreta.";
+        }
+        spot.MarkFound(NextClue(spot) == -1 && KeptBy(spot) == null);
         messageText.text = text + "</size>";
     }
 
-    // La primera pista de ese sitio que todavía no está en la libreta, o -1 si ya están todas
+    // El sospechoso solo da la pista que se guarda si el informe dice bien el dato que pide
+    string Confront(Confrontation kept)
+    {
+        int said = notebook.Report.PlaceOf[kept.Suspect];
+        if (kept.Category == Category.Activity)
+            said = notebook.Report.ActivityOf[kept.Suspect];
+
+        if (said == -1)
+            return "No pienso decir nada más.\n<size=80%>Si sabes " + kept.Question() + ", ponlo en el informe y vuelve.";
+        if (said != kept.Value)
+        {
+            failedConfrontations++;
+            return "Eso no es verdad.\n<size=80%>Tu informe dice que estaba " + ValueText(kept.Category, said)
+                + ". Cada fallo cuenta en el resultado.";
+        }
+        found.Add(kept.Clue);
+        sources.Add(currentCase.Suspects[kept.Suspect]);
+        return "Vale, estaba " + ValueText(kept.Category, kept.Value) + ". " + currentCase.Clues[kept.Clue].GetText(currentCase)
+            + "\n<size=80%>Pista " + found.Count + " de " + currentCase.Clues.Count + " en la libreta.";
+    }
+
+    // La primera pista de ese sitio que todavía no está en la libreta
     int NextClue(ClueSpot spot)
     {
         foreach (int clue in spot.Clues)
         {
-            if (!found.Contains(clue))
+            if (!found.Contains(clue) && !IsKept(clue))
                 return clue;
         }
         return -1;
+    }
+
+    // Lo que se guarda ese sospechoso y todavía no ha dicho
+    Confrontation KeptBy(ClueSpot spot)
+    {
+        foreach (Confrontation confrontation in confrontations)
+        {
+            if (currentCase.Suspects[confrontation.Suspect] == spot.Source && !found.Contains(confrontation.Clue))
+                return confrontation;
+        }
+        return null;
+    }
+
+    // true si es una de las pistas que se guarda algún sospechoso
+    bool IsKept(int clue)
+    {
+        foreach (Confrontation confrontation in confrontations)
+        {
+            if (confrontation.Clue == clue)
+                return true;
+        }
+        return false;
     }
 
     // Cruza una puerta. Funde a negro, cambia de sala y deja al jugador junto a la puerta que lleva de vuelta.
@@ -356,6 +417,12 @@ public class DemoGame : MonoBehaviour
         text += "Quien robó el libro fue " + currentCase.Suspects[culprit] + ".";
         if (report.Culprit(currentCase) != culprit)
             text += " Tu informe decía que fue " + currentCase.Suspects[report.Culprit(currentCase)] + ".";
+        if (failedConfrontations == 1)
+            text += "\nHas fallado 1 confrontación.";
+        else if (failedConfrontations > 1)
+            text += "\nHas fallado " + failedConfrontations + " confrontaciones.";
+        else if (confrontations.Count > 0)
+            text += "\nNo has fallado ninguna confrontación.";
 
         // al lado de cada uno, si estaba bien o lo que puso el jugador
         text += "\n\n<b>Lo que pasó esa noche</b>\n";
@@ -389,6 +456,14 @@ public class DemoGame : MonoBehaviour
     {
         return currentCase.Suspects[suspect] + " estaba en " + currentCase.Places[solution.PlaceOf[suspect]]
             + " " + currentCase.Activities[solution.ActivityOf[suspect]] + ".";
+    }
+
+    // "en la cafetería" o "cenando"
+    string ValueText(Category category, int value)
+    {
+        if (category == Category.Place)
+            return "en " + currentCase.Places[value];
+        return currentCase.Activities[value];
     }
 
     // "la biblioteca" pasa a "La biblioteca"

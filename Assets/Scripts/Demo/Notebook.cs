@@ -33,6 +33,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     string title; // por ejemplo "Caso 48213, Normal"
     List<int> found;
     List<string> sources;
+    List<Confrontation> kept; // lo que el jugador ya sabe que se guardan los sospechosos
     bool[,] crossedPlace;    // [sospechoso, lugar]
     bool[,] crossedActivity; // [sospechoso, actividad]
     Report report;
@@ -48,13 +49,14 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
             row.AddListener(ReportChanged);
     }
 
-    // Deja la libreta en blanco para este caso. foundClues y foundSources son las listas que va llenando el juego
-    public void Setup(CaseDefinition c, List<int> foundClues, List<string> foundSources, string caseTitle)
+    // Deja la libreta en blanco para este caso. foundClues, foundSources y keptClues son las listas que va llenando el juego
+    public void Setup(CaseDefinition c, List<int> foundClues, List<string> foundSources, List<Confrontation> keptClues, string caseTitle)
     {
         currentCase = c;
         title = caseTitle;
         found = foundClues;
         sources = foundSources;
+        kept = keptClues;
         crossedPlace = new bool[c.Suspects.Count, c.Places.Count];
         crossedActivity = new bool[c.Suspects.Count, c.Activities.Count];
         report = new Report(c.Suspects.Count);
@@ -178,6 +180,14 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
             text = "Quien esté en " + currentCase.Places[currentCase.CrimePlace] + " es quien robó el libro.";
         else
             text = "Así que quien robó el libro fue <b>" + currentCase.Suspects[culprit] + "</b>.";
+
+        // quién se guarda algo y qué hay que demostrarle
+        foreach (Confrontation confrontation in kept)
+        {
+            if (!found.Contains(confrontation.Clue))
+                text += "\n<size=80%><b>" + currentCase.Suspects[confrontation.Suspect] + "</b> se guarda algo. Te lo dirá si sabes "
+                    + confrontation.Question() + ".</size>";
+        }
 
         if (problem != null)
             text += "\n\n<color=" + SureColor + "><b>" + problem + "</b></color>";
