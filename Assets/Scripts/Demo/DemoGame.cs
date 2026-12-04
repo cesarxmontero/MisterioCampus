@@ -31,6 +31,10 @@ public class DemoGame : MonoBehaviour
     [Header("Textos del campus")]
     [SerializeField] TMP_Text placeText;
     [SerializeField] TMP_Text messageText;
+    
+    [Header("Burbujas")]
+    [SerializeField] SpeechBubble bubble;       // la de los sospechosos
+    [SerializeField] SpeechBubble playerBubble; // la del jugador
 
     [Header("Libreta y final")]
     [SerializeField] Notebook notebook;
@@ -48,6 +52,7 @@ public class DemoGame : MonoBehaviour
     int failedConfrontations;
     int current;        // la sala en la que está el jugador
     bool changingPlace; // true mientras dura el fundido
+    bool talking;       // true mientras dura una conversación
 
     void Start()
     {
@@ -59,7 +64,7 @@ public class DemoGame : MonoBehaviour
         FitCamera();
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || changingPlace)
+        if (keyboard == null || changingPlace || talking)
             return;
 
         // En la pantalla de inicio E empieza en normal, y en la final vuelve al inicio
@@ -101,16 +106,28 @@ public class DemoGame : MonoBehaviour
 
         ClueSpot spot = nearest as ClueSpot;
         if (spot != null)
-            Talk(spot);
+            StartCoroutine(Talk(spot));
         Door door = nearest as Door;
         if (door != null)
             StartCoroutine(GoThrough(door));
+    }
+
+    // Las burbujas 
+    void LateUpdate()
+    {
+        bubble.Place(null);
+        playerBubble.Place(bubble);
     }
 
     // Pantalla de inicio. También es lo que hace el botón de volver a empezar
 
     public void ShowStart()
     {
+        StopAllCoroutines(); // por si quedaba algoa medias
+        talking = false;
+        changingPlace = false;
+        bubble.Hide();
+        playerBubble.Hide();
         startScreen.SetActive(true);
         hud.SetActive(false);
         notebookScreen.SetActive(false);
@@ -247,56 +264,105 @@ public class DemoGame : MonoBehaviour
     }
 
     // Habla con un sospechoso o mira un indicio
-    void Talk(ClueSpot spot)
+    IEnumerator Talk(ClueSpot spot)
     {
+        talking = true;
+        spot.MarkFound(true);
+        player.CanMove = false;
+        foreach (Interactable thing in places[current].GetComponentsInChildren<Interactable>())
+            thing.SetNear(false);
+        int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
+
         int clue = NextClue(spot);
         Confrontation kept = KeptBy(spot);
-        string text = "<b>" + spot.Source + "</b>   ";
-        if (clue != -1)
+        if (spot.IsEvidence)
         {
-            found.Add(clue);
-            sources.Add(spot.Source);
-            text += currentCase.Clues[clue].GetText(currentCase) + "\n<size=80%>Pista " + found.Count + " de "
-                + currentCase.Clues.Count + " en la libreta.";
+            if (clue == -1)
+            {
+                clue = spot.Clues[0];
+                messageText.text = "Esto ya lo tienes en la libreta.";
+            }
+            else
+                Note(clue, spot.Source);
+            yield return StartCoroutine(playerBubble.Write(player.Head, 0, "<b>" + spot.Source + "</b>\n" + ClueText(clue)));
+        }
+        else if (clue != -1)
+        {
+            Note(clue, spot.Source);
+            yield return StartCoroutine(bubble.Write(spot.Head, side, ClueText(clue)));
 
-            // si ya solo le queda la que se guarda, lo dice
+            // si ya solo le queda la que se guarda, pregunta
             if (kept != null && NextClue(spot) == -1)
             {
                 warned.Add(kept);
-                text += " " + spot.Source + " se guarda algo más.";
+                yield return StartCoroutine(Ask(spot, side, kept, "Si me dices " + kept.Question(currentCase) + ", te digo algo más."));
             }
         }
         else if (kept != null)
-            text += Confront(kept);
+            yield return StartCoroutine(Ask(spot, side, kept, "¿Ya sabes " + kept.Question(currentCase) + "?"));
         else
         {
-            clue = spot.Clues[spot.Clues.Count - 1];
-            text += currentCase.Clues[clue].GetText(currentCase) + "\n<size=80%>Esto ya lo tienes en la libreta.";
+            messageText.text = "Esto ya lo tienes en la libreta.";
+            yield return StartCoroutine(bubble.Write(spot.Head, side, ClueText(spot.Clues[spot.Clues.Count - 1])));
         }
+
         spot.MarkFound(NextClue(spot) == -1 && KeptBy(spot) == null);
-        messageText.text = text + "</size>";
+        bubble.Hide();
+        playerBubble.Hide();
+        player.CanMove = true;
+        talking = false;
     }
 
-    // El sospechoso solo da la pista que se guarda si el informe dice bien el dato que pide
-    string Confront(Confrontation kept)
+    // El sospechoso pregunta y el jugador elige la respuesta
+    IEnumerator Ask(ClueSpot spot, int side, Confrontation kept, string question)
     {
-        int said = notebook.Report.PlaceOf[kept.Target];
-        if (kept.Category == Category.Activity)
-            said = notebook.Report.ActivityOf[kept.Target];
+        yield return StartCoroutine(bubble.Write(spot.Head, side, question, false));
 
-        if (said == -1)
-            return "No pienso decir nada más.\n<size=80%>Si sabes " + kept.Question(currentCase) + ", ponlo en el informe y vuelve.";
-        
-        if (said != kept.Value)
+        // todos los lugares o todas las actividades, y al final no saberlo
+        List<string> options = new List<string>();
+        int count = currentCase.Places.Count;
+        if (kept.Category == Category.Activity)
+            count = currentCase.Activities.Count;
+        for (int v = 0; v < count; v++)
+            options.Add(Capitalize(ValueText(kept.Category, v)));
+        options.Add("Todavía no lo sé");
+        messageText.text = "Elige con W y S o con el ratón, y pulsa E o haz clic.";
+        yield return StartCoroutine(playerBubble.Choose(player.Head, -side, options));
+
+        // lo elegido se queda a la vista mientras contesta
+        int chosen = playerBubble.Chosen;
+        playerBubble.Show(player.Head, -side, options[chosen] + ".");
+        string answer;
+        if (chosen == count)
+        {
+            messageText.text = "Lo que pregunta " + spot.Source + " queda apuntado en el informe de la libreta.";
+            answer = "Pues vuelve cuando lo sepas.";
+        }
+        else if (chosen != kept.Value)
         {
             failedConfrontations++;
-            return "Eso no es verdad.\n<size=80%>Tu informe dice que estaba " + ValueText(kept.Category, said)
-                + ". Cada fallo cuenta en el resultado.";
+            messageText.text = "Respuesta equivocada. Cada fallo cuenta en el resultado.";
+            answer = "Eso no es verdad.";
         }
-        found.Add(kept.Clue);
-        sources.Add(currentCase.Suspects[kept.Suspect]);
-        return "Vale, estaba " + ValueText(kept.Category, kept.Value) + ". " + currentCase.Clues[kept.Clue].GetText(currentCase)
-            + "\n<size=80%>Pista " + found.Count + " de " + currentCase.Clues.Count + " en la libreta.";
+        else
+        {
+            Note(kept.Clue, spot.Source);
+            answer = "Eso es. " + ClueText(kept.Clue);
+        }
+        yield return StartCoroutine(bubble.Write(spot.Head, side, answer));
+    }
+
+    // Apunta una pista nueva en la libreta
+    void Note(int clue, string source)
+    {
+        found.Add(clue);
+        sources.Add(source);
+        messageText.text = "Pista " + found.Count + " de " + currentCase.Clues.Count + " en la libreta.";
+    }
+
+    string ClueText(int clue)
+    {
+        return currentCase.Clues[clue].GetText(currentCase);
     }
 
     // La primera pista de ese sitio que todavía no está en la libreta
@@ -375,6 +441,8 @@ public class DemoGame : MonoBehaviour
 
     public void OpenNotebook()
     {
+        if (talking)
+            return; // en mitad de una conversación no se abre
         notebookScreen.SetActive(true);
         notebook.Refresh();
         player.CanMove = false;
@@ -480,8 +548,7 @@ public class DemoGame : MonoBehaviour
             EventSystem.current.SetSelectedGameObject(null);
     }
 
-    // Cada sala mide 19,2 x 10,8 unidades. Si la ventana es más estrecha que 16:9 se aleja la cámara
-    // para que la sala se vea entera de lado a lado
+    // Si la ventana es más estrecha que 16:9 se aleja la cámara para que la sala se vea entera de lado a lado
     static void FitCamera()
     {
         Camera cam = Camera.main;

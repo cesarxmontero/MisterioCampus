@@ -17,8 +17,17 @@ public class ClueSpot : Interactable
     public string Source => source;
     public List<int> Clues => clues;
     public bool IsEvidence => drawings.Length > 0;
-    public Vector3 Head => dot.position; // donde sale su burbuja
-
+    // donde sale su burbuja
+    public Vector3 Head
+    {
+        get
+        {
+            float top = transform.position.y;
+            foreach (SpriteRenderer part in GetComponentsInChildren<SpriteRenderer>())
+                top = Mathf.Max(top, part.bounds.max.y);
+            return new Vector3(transform.position.x, top, 0f);
+        }
+    }
     void Update()
     {
         float scale = 1f + 0.15f * Mathf.Sin(Time.time * 4f);
