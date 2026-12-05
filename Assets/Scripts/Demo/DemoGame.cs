@@ -48,6 +48,7 @@ public class DemoGame : MonoBehaviour
     [SerializeField] Notebook notebook;
     [SerializeField] TMP_Text endText;
     [SerializeField] TMP_Text stampText;  // sello
+    [SerializeField] Image stampFrame;    // marco
     [SerializeField] TMP_Text stepsLabel;
 
     CaseDefinition currentCase;
@@ -520,6 +521,7 @@ public class DemoGame : MonoBehaviour
         endReport = report;
         showSteps = false;
         WriteEnd();
+        StartCoroutine(Stamp());
         notebookScreen.SetActive(false);
         hud.SetActive(false);
         endScreen.SetActive(true);
@@ -534,7 +536,20 @@ public class DemoGame : MonoBehaviour
         WriteEnd();
         Deselect();
     }
-
+    // Animacion pal final 
+    IEnumerator Stamp()
+    {
+        Transform stamp = stampText.transform;
+        stamp.localScale = Vector3.zero;
+        for (float time = 0f; time < 0.5f; time += Time.deltaTime)
+            yield return null;
+        for (float time = 0f; time < 0.12f; time += Time.deltaTime)
+        {
+            stamp.localScale = Vector3.one * Mathf.Lerp(2.5f, 1f, time / 0.12f);
+            yield return null;
+        }
+        stamp.localScale = Vector3.one;
+    }
     void WriteEnd()
     {
         stampText.gameObject.SetActive(!showSteps);
@@ -550,17 +565,21 @@ public class DemoGame : MonoBehaviour
             return;
         }
 
-        // el sello
+        // sello + marco
         int culprit = solution.WhoWasIn(currentCase.CrimePlace);
         int mistakes = endReport.Mistakes(solution);
         if (mistakes == 0)
-            stampText.text = "<color=" + MarkColor + ">RESUELTO</color>";
+            stampText.text = "RESUELTO";
         else if (endReport.Culprit(currentCase) != culprit)
-            stampText.text = "<color=" + SureColor + ">SIN RESOLVER</color>";
+            stampText.text = "SIN RESOLVER";
         else if (mistakes == 1)
-            stampText.text = "<color=" + SureColor + ">1 ERROR</color>";
+            stampText.text = "1 ERROR";
         else
-            stampText.text = "<color=" + SureColor + ">" + mistakes + " ERRORES</color>";
+            stampText.text = mistakes + " ERRORES";
+        Color ink;
+        ColorUtility.TryParseHtmlString(mistakes == 0 ? MarkColor : SureColor, out ink);
+        stampText.color = ink;
+        stampFrame.color = ink;
 
         // quien fue y una fila por sospechoso
         text += "<size=180%><b>Fue " + currentCase.Suspects[culprit] + ".</b></size>\n\n";
@@ -569,10 +588,10 @@ public class DemoGame : MonoBehaviour
             text += "<b>" + currentCase.Suspects[s] + "</b><pos=220>" + Answer(currentCase.Places, endReport.PlaceOf[s], solution.PlaceOf[s])
                 + "<pos=760>" + Answer(currentCase.Activities, endReport.ActivityOf[s], solution.ActivityOf[s]) + "\n";
         }
-        text += "\n<size=80%><color=" + GrayColor + ">Pistas " + found.Count + "/" + currentCase.Clues.Count;
-        if (confrontations.Count > 0)
-            text += "<pos=220>Fallos " + failedConfrontations;
-        endText.text = text + "</color></size>";
+        // marcador
+        text += "\n\n<size=220%><color=" + MarkColor + "><b>" + found.Count + "/" + currentCase.Clues.Count
+            + "<pos=440>" + humanResult.TotalCost() + "</b></color></size>\n";
+        endText.text = text + "<size=80%><color=" + GrayColor + ">pistas<pos=440>dificultad</color></size>";
     }
 
     // Lo que puso el jugador. Si está mal lo corrige

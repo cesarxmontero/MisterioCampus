@@ -171,15 +171,10 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         cluesText.text = text;
     }
 
-    // El culpable no se elige, es quien esté en la biblioteca
+    // El culpable es quien esté en la biblioteca
     void WriteReport()
     {
-        string text;
-        int culprit = report.Culprit(currentCase);
-        if (culprit == -1)
-            text = "Quien esté en " + currentCase.Places[currentCase.CrimePlace] + " es quien robó el libro.";
-        else
-            text = "Así que quien robó el libro fue <b>" + currentCase.Suspects[culprit] + "</b>.";
+        string text = "Quien estuvo en " + currentCase.Places[currentCase.CrimePlace] + " es quien robó el libro.";
 
         // quién se guarda algo y qué hay que demostrarle
         foreach (Confrontation confrontation in warned)
