@@ -12,7 +12,10 @@ using UnityEngine.UI;
 // Las pistas se apuntan en la libreta, que se abre con Tab, y desde ella se presenta el informe
 public class DemoGame : MonoBehaviour
 {
-    const float FadeTime = 0.25f; // lo que tarda el fundido a negro, en segundos
+    const float FadeTime = 0.25f; // lo que tarda el fundido a negro en segundos
+    const float RoomWidth = 19.2f;  // lo que mide cada sala
+    const float RoomHeight = 10.8f;
+    const float DoorGap = 1.5f;     // la distancia del jugador al cruzar una sala
     static readonly string[] LevelNames = { "Fácil", "Normal", "Difícil" };
 
     [Header("Pantallas")]
@@ -49,6 +52,7 @@ public class DemoGame : MonoBehaviour
     List<string> sources = new List<string>(); // quién o qué dio cada una
     List<Confrontation> confrontations = new List<Confrontation>(); // las pistas que se guardan los sospechosos
     List<Confrontation> warned = new List<Confrontation>();  // las que el jugador ya sabe que se guardan
+    Dictionary<Confrontation, int> failedAt = new Dictionary<Confrontation, int>(); // las falladas, con las pistas que tenía al fallar
     int failedConfrontations;
     int current;        // la sala en la que está el jugador
     bool changingPlace; // true mientras dura el fundido
@@ -148,7 +152,7 @@ public class DemoGame : MonoBehaviour
         // La semilla que haya escrito el jugador o una al azar. Si el caso no sale o sus pistas
         // no caben en el campus se prueba con la siguiente
         int seed;
-        if (!int.TryParse(seedInput.text, out seed))
+        if (!int.TryParse(seedInput.text, out seed) || seed <= 0)
             seed = Random.Range(1, 100000);
         GeneratedCase generated = null;
         CluePlacement placement = null;
@@ -169,6 +173,7 @@ public class DemoGame : MonoBehaviour
         // algunos sospechosos pasan a guardarse un indicio
         confrontations = Confrontations.Plan(currentCase, placement, LevelSettings.For((Difficulty)level).Confrontations, seed);
         warned.Clear();
+        failedAt.Clear();
         failedConfrontations = 0;
 
         // libreta en blanco y las pistas repartidas por el campus
@@ -298,6 +303,11 @@ public class DemoGame : MonoBehaviour
                 yield return StartCoroutine(Ask(spot, side, kept, "Si me dices " + kept.Question(currentCase) + ", te digo algo más."));
             }
         }
+        else if (kept != null && Locked(kept))
+        {
+            messageText.text = "Busca otra pista antes de volver.";
+            yield return StartCoroutine(bubble.Write(spot.Head, side, "Ya te he dicho que no."));
+        }
         else if (kept != null)
             yield return StartCoroutine(Ask(spot, side, kept, "¿Ya sabes " + kept.Question(currentCase) + "?"));
         else
@@ -341,8 +351,14 @@ public class DemoGame : MonoBehaviour
         else if (chosen != kept.Value)
         {
             failedConfrontations++;
-            messageText.text = "Respuesta equivocada. Cada fallo cuenta en el resultado.";
+            failedAt[kept] = found.Count;
+            messageText.text = "Respuesta equivocada.";
             answer = "Eso no es verdad.";
+            if (Locked(kept))
+            {
+                messageText.text = "Respuesta equivocada. Busca otra pista antes de volver.";
+                answer = "Eso no es verdad. Vuelve cuando sepas algo más.";
+            }
         }
         else
         {
@@ -398,6 +414,27 @@ public class DemoGame : MonoBehaviour
         return false;
     }
 
+    // true si falló y no ha encontrado nada nuevo. Si ya no queda nada por encontrar no bloquea
+    bool Locked(Confrontation kept)
+    {
+        int count;
+        if (!failedAt.TryGetValue(kept, out count))
+            return false;
+        return found.Count == count && CluesLeft() > 0;
+    }
+
+    // Las pistas que faltan sin contar las que se guardan los sospechosos
+    int CluesLeft()
+    {
+        int left = 0;
+        for (int clue = 0; clue < currentCase.Clues.Count; clue++)
+        {
+            if (!found.Contains(clue) && !IsKept(clue))
+                left++;
+        }
+        return left;
+    }
+
     // Cruza una puerta. Funde a negro, cambia de sala y deja al jugador junto a la puerta que lleva de vuelta.
     IEnumerator GoThrough(Door door)
     {
@@ -418,7 +455,7 @@ public class DemoGame : MonoBehaviour
             if (back.Target == from)
             {
                 float x = back.transform.position.x;
-                player.MoveTo(x < 0f ? x + 1.5f : x - 1.5f);
+                player.MoveTo(x < 0f ? x + DoorGap : x - DoorGap);
             }
         }
 
@@ -441,8 +478,8 @@ public class DemoGame : MonoBehaviour
 
     public void OpenNotebook()
     {
-        if (talking)
-            return; // en mitad de una conversación no se abre
+        if (talking || changingPlace)
+            return; // en mitad de una conversación o de un fundido no se abre
         notebookScreen.SetActive(true);
         notebook.Refresh();
         player.CanMove = false;
@@ -553,6 +590,6 @@ public class DemoGame : MonoBehaviour
     {
         Camera cam = Camera.main;
         if (cam != null)
-            cam.orthographicSize = Mathf.Max(5.4f, 9.6f / cam.aspect);
+            cam.orthographicSize = Mathf.Max(RoomHeight / 2f, RoomWidth / 2f / cam.aspect);
     }
 }
