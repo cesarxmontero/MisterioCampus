@@ -17,6 +17,11 @@ public class DemoGame : MonoBehaviour
     const float RoomHeight = 10.8f;
     const float DoorGap = 1.5f;     // la distancia del jugador al cruzar una sala
     static readonly string[] LevelNames = { "Fácil", "Normal", "Difícil" };
+    // Colores 
+    const string MarkColor = "#6B4FA0";
+    const string GrayColor = "#6F6582";
+    const string CrossedColor = "#9A90A8";
+    const string SureColor = "#C2571A";
 
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
@@ -42,6 +47,8 @@ public class DemoGame : MonoBehaviour
     [Header("Libreta y final")]
     [SerializeField] Notebook notebook;
     [SerializeField] TMP_Text endText;
+    [SerializeField] TMP_Text stampText;  // sello
+    [SerializeField] TMP_Text stepsLabel;
 
     CaseDefinition currentCase;
     Solution solution;
@@ -57,6 +64,8 @@ public class DemoGame : MonoBehaviour
     int current;        // la sala en la que está el jugador
     bool changingPlace; // true mientras dura el fundido
     bool talking;       // true mientras dura una conversación
+    Report endReport;   // el informe presentado
+    bool showSteps;
 
     void Start()
     {
@@ -190,7 +199,7 @@ public class DemoGame : MonoBehaviour
         player.MoveTo(0f);
         player.CanMove = true;
         Deselect();
-        messageText.text = "Usa A y D para moverte y E para hablar, mirar o cruzar puertas. Tab abre la libreta.";
+        messageText.text = "A y D para andar, E para usar y Tab para la libreta.";
     }
 
     // Campus
@@ -248,7 +257,7 @@ public class DemoGame : MonoBehaviour
         if (missing == 0)
             messageText.text = "En esta sala ya no queda nada nuevo.";
         else
-            messageText.text = "Acércate a lo que tenga un punto encima y pulsa E.";
+            messageText.text = "Busca los puntos y pulsa E.";
     }
 
     // Lo más cercano al jugador en esta sala con lo que se puede hacer algo, o null si no hay nada a tiro
@@ -336,7 +345,7 @@ public class DemoGame : MonoBehaviour
         for (int v = 0; v < count; v++)
             options.Add(Capitalize(ValueText(kept.Category, v)));
         options.Add("Todavía no lo sé");
-        messageText.text = "Elige con W y S o con el ratón, y pulsa E o haz clic.";
+        messageText.text = "W y S o el ratón para elegir, E para contestar.";
         yield return StartCoroutine(playerBubble.Choose(player.Head, -side, options));
 
         // lo elegido se queda a la vista mientras contesta
@@ -345,7 +354,7 @@ public class DemoGame : MonoBehaviour
         string answer;
         if (chosen == count)
         {
-            messageText.text = "Lo que pregunta " + spot.Source + " queda apuntado en el informe de la libreta.";
+            messageText.text = "Lo tienes apuntado en la libreta.";
             answer = "Pues vuelve cuando lo sepas.";
         }
         else if (chosen != kept.Value)
@@ -505,51 +514,12 @@ public class DemoGame : MonoBehaviour
         ShowResolution(notebook.Report);
     }
 
-    // Final. Los aciertos y errores del informe, lo que pasó de verdad y cómo se resolvía,
-    // que son los pasos del solucionador humano
+    // La ficha del caso y los pasos del solucionador humano si pulsas el boton
     void ShowResolution(Report report)
     {
-        int culprit = solution.WhoWasIn(currentCase.CrimePlace);
-        int mistakes = report.Mistakes(solution);
-
-        string text;
-        if (mistakes == 0)
-            text = "<size=130%><b>¡Caso resuelto!</b></size>\n";
-        else if (mistakes == 1)
-            text = "<size=130%><b>El informe tiene 1 error</b></size>\n";
-        else
-            text = "<size=130%><b>El informe tiene " + mistakes + " errores</b></size>\n";
-
-        text += "Quien robó el libro fue " + currentCase.Suspects[culprit] + ".";
-        if (report.Culprit(currentCase) != culprit)
-            text += " Tu informe decía que fue " + currentCase.Suspects[report.Culprit(currentCase)] + ".";
-        if (failedConfrontations == 1)
-            text += "\nHas fallado 1 confrontación.";
-        else if (failedConfrontations > 1)
-            text += "\nHas fallado " + failedConfrontations + " confrontaciones.";
-        else if (confrontations.Count > 0)
-            text += "\nNo has fallado ninguna confrontación.";
-
-        // al lado de cada uno, si estaba bien o lo que puso el jugador
-        text += "\n\n<b>Lo que pasó esa noche</b>\n";
-        for (int s = 0; s < currentCase.Suspects.Count; s++)
-        {
-            text += Story(s) + "  <size=80%>";
-            if (report.PlaceOf[s] == solution.PlaceOf[s] && report.ActivityOf[s] == solution.ActivityOf[s])
-                text += "Bien.";
-            else
-                text += "Pusiste " + currentCase.Places[report.PlaceOf[s]] + " " + currentCase.Activities[report.ActivityOf[s]] + ".";
-            text += "</size>\n";
-        }
-
-        text += "\n<b>Cómo se resolvía</b>  <size=80%>" + humanResult.Steps.Count + " pasos, dificultad "
-            + humanResult.TotalCost() + "</size>\n<size=80%>";
-        for (int i = 0; i < humanResult.Steps.Count; i++)
-            text += (i + 1) + ". " + humanResult.Steps[i].Text + "\n";
-        text += "</size>\nHas encontrado " + found.Count + " de " + currentCase.Clues.Count + " pistas.";
-        text += "\nPara repetirlo, escribe la semilla " + currentSeed + " al empezar y elige " + LevelNames[currentLevel] + ".";
-        endText.text = text;
-
+        endReport = report;
+        showSteps = false;
+        WriteEnd();
         notebookScreen.SetActive(false);
         hud.SetActive(false);
         endScreen.SetActive(true);
@@ -557,11 +527,60 @@ public class DemoGame : MonoBehaviour
         Deselect();
     }
 
-    // Por ejemplo "Ari estaba en la biblioteca estudiando."
-    string Story(int suspect)
+    // El botón de los pasos
+    public void ToggleSteps()
     {
-        return currentCase.Suspects[suspect] + " estaba en " + currentCase.Places[solution.PlaceOf[suspect]]
-            + " " + currentCase.Activities[solution.ActivityOf[suspect]] + ".";
+        showSteps = !showSteps;
+        WriteEnd();
+        Deselect();
+    }
+
+    void WriteEnd()
+    {
+        stampText.gameObject.SetActive(!showSteps);
+        stepsLabel.text = showSteps ? "Volver a la ficha" : "Cómo se resolvía";
+        string text = "<size=70%><color=" + GrayColor + ">Caso " + currentSeed + ", " + LevelNames[currentLevel] + "</color></size>\n";
+
+        if (showSteps)
+        {
+            text += "<b>Cómo se resolvía</b>  <size=70%><color=" + GrayColor + ">" + humanResult.Steps.Count + " pasos, dificultad " + humanResult.TotalCost() + "</color></size>\n<size=80%>";
+            for (int i = 0; i < humanResult.Steps.Count; i++)
+                text += (i + 1) + ". " + humanResult.Steps[i].Text + "\n";
+            endText.text = text + "</size>";
+            return;
+        }
+
+        // el sello
+        int culprit = solution.WhoWasIn(currentCase.CrimePlace);
+        int mistakes = endReport.Mistakes(solution);
+        if (mistakes == 0)
+            stampText.text = "<color=" + MarkColor + ">RESUELTO</color>";
+        else if (endReport.Culprit(currentCase) != culprit)
+            stampText.text = "<color=" + SureColor + ">SIN RESOLVER</color>";
+        else if (mistakes == 1)
+            stampText.text = "<color=" + SureColor + ">1 ERROR</color>";
+        else
+            stampText.text = "<color=" + SureColor + ">" + mistakes + " ERRORES</color>";
+
+        // quien fue y una fila por sospechoso
+        text += "<size=180%><b>Fue " + currentCase.Suspects[culprit] + ".</b></size>\n\n";
+        for (int s = 0; s < currentCase.Suspects.Count; s++)
+        {
+            text += "<b>" + currentCase.Suspects[s] + "</b><pos=220>" + Answer(currentCase.Places, endReport.PlaceOf[s], solution.PlaceOf[s])
+                + "<pos=760>" + Answer(currentCase.Activities, endReport.ActivityOf[s], solution.ActivityOf[s]) + "\n";
+        }
+        text += "\n<size=80%><color=" + GrayColor + ">Pistas " + found.Count + "/" + currentCase.Clues.Count;
+        if (confrontations.Count > 0)
+            text += "<pos=220>Fallos " + failedConfrontations;
+        endText.text = text + "</color></size>";
+    }
+
+    // Lo que puso el jugador. Si está mal lo corrige
+    static string Answer(List<string> names, int put, int right)
+    {
+        if (put == right)
+            return names[right];
+        return "<color=" + CrossedColor + "><s>" + names[put] + "</s></color> <color=" + SureColor + ">" + names[right] + "</color>";
     }
 
     // "en la cafetería" o "cenando"
