@@ -34,7 +34,8 @@ public class DemoGame : MonoBehaviour
     [Header("Campus")]
     [SerializeField] GameObject[] places;
     [SerializeField] ClueSpot[] boys;  // modelos de chico
-    [SerializeField] ClueSpot[] girls; // y de chica    
+    [SerializeField] ClueSpot[] girls; // y de chica
+    [SerializeField] Transform[] suspectSpots; // los sitios donde puede estar un sospechoso
     [SerializeField] Player player;
     [SerializeField] float interactRange = 1.3f; // a qué distancia se puede usar algo con E
 
@@ -193,6 +194,21 @@ public class DemoGame : MonoBehaviour
         sources.Clear();
         notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
         NameSuspects();
+        // Pone cada modelo en un sitio al azar
+        void PlaceSuspects(int seed)
+        {
+            System.Random random = new System.Random(seed);
+            List<Transform> free = new List<Transform>(suspectSpots);
+            List<ClueSpot> models = new List<ClueSpot>(boys);
+            models.AddRange(girls);
+            foreach (ClueSpot model in models)
+            {
+                int i = random.Next(free.Count);
+                model.transform.SetParent(free[i].parent);
+                model.transform.position = free[i].position;
+                free.RemoveAt(i);
+            }
+        }
         PlaceClues(placement);
 
         startScreen.SetActive(false);
