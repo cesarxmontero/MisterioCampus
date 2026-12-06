@@ -194,21 +194,7 @@ public class DemoGame : MonoBehaviour
         sources.Clear();
         notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
         NameSuspects();
-        // Pone cada modelo en un sitio al azar
-        void PlaceSuspects(int seed)
-        {
-            System.Random random = new System.Random(seed);
-            List<Transform> free = new List<Transform>(suspectSpots);
-            List<ClueSpot> models = new List<ClueSpot>(boys);
-            models.AddRange(girls);
-            foreach (ClueSpot model in models)
-            {
-                int i = random.Next(free.Count);
-                model.transform.SetParent(free[i].parent);
-                model.transform.position = free[i].position;
-                free.RemoveAt(i);
-            }
-        }
+        PlaceSuspects(seed);
         PlaceClues(placement);
 
         startScreen.SetActive(false);
@@ -246,6 +232,22 @@ public class DemoGame : MonoBehaviour
                 boys[boy].SetName(name);
                 boy++;
             }
+        }
+    }
+
+    // Pone cada modelo en un sitio al azar
+    void PlaceSuspects(int seed)
+    {
+        System.Random random = new System.Random(seed);
+        List<Transform> free = new List<Transform>(suspectSpots);
+        List<ClueSpot> models = new List<ClueSpot>(boys);
+        models.AddRange(girls);
+        foreach (ClueSpot model in models)
+        {
+            int i = random.Next(free.Count);
+            model.transform.SetParent(free[i].parent);
+            model.transform.position = free[i].position;
+            free.RemoveAt(i);
         }
     }
 
