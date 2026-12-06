@@ -5,7 +5,9 @@ namespace Misterio.Core
     // Generador de casos
     public static class CaseGenerator
     {
-        public static readonly string[] SuspectNames = { "Josep", "Ari", "Luna", "Lucía" };
+        public static readonly string[] SuspectNames = { "Josep", "Ari", "Luna", "Lucía" }; // con estos se monta el caso pero luego se cambian
+        public static readonly string[] BoyNames = { "Josep", "Nil", "Yeray", "Carlos", "Victor", "Jaime", "Jordi" };
+        public static readonly string[] GirlNames = { "Ari", "Luna", "Lucía", "Belén", "Ainara", "Marta", "Itziar", "Paula", "Ruth" };
         static readonly string[] PlaceNames = { "la biblioteca", "la cafetería", "el laboratorio", "la residencia" };
         static readonly string[] ActivityNames = { "estudiando", "cenando", "en una videollamada", "leyendo", "escuchando música", "dibujando" };
 
@@ -41,7 +43,10 @@ namespace Misterio.Core
                 int cost = human.TotalCost();
                 if (cost < level.MinCost || cost > level.MaxCost)
                     continue;
-
+                // Como estoy añadiendo azar a los nombres a posteriori, se cambian cuando el caso ya vale, así cada semilla da el mismo caso que antes y los
+                // experimentos siguen valiendo. Se resuelve otra vez para que los pasos salgan con los nombres nuevos                    
+                GiveNames(c, random);
+                human = HumanSolver.Solve(c);
                 return new GeneratedCase(c, solution, seed, attempt, human);
             }
             return null;
@@ -198,6 +203,24 @@ namespace Misterio.Core
         {
             SuspectClue suspectClue = clue as SuspectClue;
             return suspectClue != null && suspectClue.Positive;
+        }
+
+        // Nombres al azar para los sospechosos. Son dos chicos y dos chicas porque he hecho dos modelos de cada
+        static void GiveNames(CaseDefinition c, System.Random random)
+        {
+            List<string> names = Pick(BoyNames, 2, random);
+            names.AddRange(Pick(GirlNames, 2, random));
+            while (names.Count > c.Suspects.Count)
+                names.RemoveAt(random.Next(names.Count));
+            Shuffle(names, random);
+            for (int s = 0; s < c.Suspects.Count; s++)
+                c.Suspects[s] = names[s];
+        }
+
+        // true si es nombre de chica el juego lo usa para darle un modelo de chica
+        public static bool IsGirl(string name)
+        {
+            return System.Array.IndexOf(GirlNames, name) != -1;
         }
 
         // Quita nombres al azar hasta que quedan los que hacen falta

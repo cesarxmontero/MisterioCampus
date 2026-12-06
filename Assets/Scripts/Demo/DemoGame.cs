@@ -32,7 +32,9 @@ public class DemoGame : MonoBehaviour
     [SerializeField] Image fade; // la imagen negra del fundido
 
     [Header("Campus")]
-    [SerializeField] GameObject[] places;        
+    [SerializeField] GameObject[] places;
+    [SerializeField] ClueSpot[] boys;  // modelos de chico
+    [SerializeField] ClueSpot[] girls; // y de chica    
     [SerializeField] Player player;
     [SerializeField] float interactRange = 1.3f; // a qué distancia se puede usar algo con E
 
@@ -190,6 +192,7 @@ public class DemoGame : MonoBehaviour
         found.Clear();
         sources.Clear();
         notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
+        NameSuspects();
         PlaceClues(placement);
 
         startScreen.SetActive(false);
@@ -204,6 +207,31 @@ public class DemoGame : MonoBehaviour
     }
 
     // Campus
+
+    // Cada sospechoso del caso va a un modelo y el que sobra se queda sin nombre y PlaceClues lo esconde
+    void NameSuspects()
+    {
+        foreach (ClueSpot spot in boys)
+            spot.SetName("");
+        foreach (ClueSpot spot in girls)
+            spot.SetName("");
+
+        int boy = 0;
+        int girl = 0;
+        foreach (string name in currentCase.Suspects)
+        {
+            if (CaseGenerator.IsGirl(name))
+            {
+                girls[girl].SetName(name);
+                girl++;
+            }
+            else
+            {
+                boys[boy].SetName(name);
+                boy++;
+            }
+        }
+    }
 
     // Da a cada sospechoso sus pistas y pone los indicios en los huecos de cada sala. Lo que sobra se esconde
     // El true es para que también encuentre los de las salas apagadas

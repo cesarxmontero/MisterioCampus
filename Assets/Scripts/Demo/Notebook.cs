@@ -168,21 +168,20 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
             text += (i + 1) + ". <color=" + SourceColor + "><b>" + sources[i] + "</b></color>   "
                 + currentCase.Clues[found[i]].GetText(currentCase) + "\n";
         }
-        cluesText.text = text;
-    }
-
-    // El culpable es quien esté en la biblioteca
-    void WriteReport()
-    {
-        string text = "Quien estuvo en " + currentCase.Places[currentCase.CrimePlace] + " es quien robó el libro.";
-
-        // quién se guarda algo y qué hay que demostrarle
+        // quién se guarda algo y qué hay que enseñarle
         foreach (Confrontation confrontation in warned)
         {
             if (!found.Contains(confrontation.Clue))
                 text += "\n<size=80%><b>" + currentCase.Suspects[confrontation.Suspect] + "</b> se guarda algo. Te lo dirá si le dices "
                     + confrontation.Question(currentCase) + ".</size>";
         }
+        cluesText.text = text;
+    }
+
+    // El culpable es quien esté en la biblioteca
+    void WriteReport()
+    {
+        string text = "Quien estaba en " + currentCase.Places[currentCase.CrimePlace] + " es quien robó el libro.";
 
         if (problem != null)
             text += "\n\n<color=" + SureColor + "><b>" + problem + "</b></color>";

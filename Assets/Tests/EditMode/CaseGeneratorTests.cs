@@ -209,6 +209,73 @@ namespace Misterio.Tests
                 Assert.AreEqual(a.Clues[i].GetText(a), b.Clues[i].GetText(b));
         }
 
+        [Test]
+        public void NameLists_TwoOfEachAndNoRepeats()
+        {
+            // Las listas se pueden alargar pero hacen falta dos de cada y ningún nombre puede salir dos veces
+            Assert.IsTrue(CaseGenerator.BoyNames.Length >= 2 && CaseGenerator.GirlNames.Length >= 2);
+            List<string> all = new List<string>(CaseGenerator.BoyNames);
+            all.AddRange(CaseGenerator.GirlNames);
+            for (int i = 0; i < all.Count; i++)
+                Assert.AreEqual(i, all.LastIndexOf(all[i]), "repetido " + all[i]);
+        }
+
+        [Test]
+        public void Generate_NamesFitTheModels()
+        {
+            // hay dos modelos de chico y dos de chica
+            for (int seed = 0; seed < 300; seed++)
+            {
+                CaseDefinition c = CaseGenerator.Generate((Difficulty)(seed % 3), seed).Case;
+                int girls = 0;
+                for (int s = 0; s < c.Suspects.Count; s++)
+                {
+                    string name = c.Suspects[s];
+                    if (CaseGenerator.IsGirl(name))
+                        girls++;
+                    else
+                        Assert.IsTrue(System.Array.IndexOf(CaseGenerator.BoyNames, name) != -1, name);
+                    Assert.AreEqual(s, c.Suspects.LastIndexOf(name), "repetido " + name + " (semilla " + seed + ")");
+                }
+                Assert.IsTrue(girls <= 2 && c.Suspects.Count - girls <= 2, "semilla " + seed);
+
+                // con la misma semilla los mismos nombres
+                CaseDefinition again = CaseGenerator.Generate((Difficulty)(seed % 3), seed).Case;
+                CollectionAssert.AreEqual(c.Suspects, again.Suspects, "semilla " + seed);
+            }
+        }
+
+        [Test]
+        public void Generate_AllNamesComeOut()
+        {
+            // Para en cuanto han salido todos. Con 1000 casos vale aunque las listas sean largas
+            List<string> seen = new List<string>();
+            int total = CaseGenerator.BoyNames.Length + CaseGenerator.GirlNames.Length;
+            for (int seed = 0; seed < 1000 && seen.Count < total; seed++)
+            {
+                foreach (string name in CaseGenerator.Generate(Difficulty.Normal, seed).Case.Suspects)
+                {
+                    if (!seen.Contains(name))
+                        seen.Add(name);
+                }
+            }
+            Assert.AreEqual(total, seen.Count);
+        }
+
+        [Test]
+        public void Generate_StepsSayTheNewNames()
+        {
+            // Los pasos se escriben al resolver, tienen que ser los mismos que salen resolviendo el caso con sus nombres
+            for (int seed = 0; seed < 30; seed++)
+            {
+                GeneratedCase generated = CaseGenerator.Generate((Difficulty)(seed % 3), seed);
+                HumanResult again = HumanSolver.Solve(generated.Case);
+                Assert.AreEqual(again.Steps.Count, generated.Human.Steps.Count, "semilla " + seed);
+                for (int i = 0; i < again.Steps.Count; i++)
+                    Assert.AreEqual(again.Steps[i].Text, generated.Human.Steps[i].Text, "semilla " + seed);
+            }
+        }
+
         [TestCase(Difficulty.Easy)]
         [TestCase(Difficulty.Normal)]
         [TestCase(Difficulty.Hard)]

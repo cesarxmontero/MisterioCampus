@@ -5,7 +5,7 @@ using UnityEngine;
 // Mientras le quedan pistas por apuntar tiene un punto que late encima
 public class ClueSpot : Interactable
 {
-    [SerializeField] string source; // quién da las pistas. En los sospechosos, su nombre tal cual sale en el caso
+    string source; // quién da las pistas (sospechoso o indicio)
     [SerializeField] Transform dot; 
 
     // Solo en los indicios. Un dibujo y un nombre por cada tipo de pista, en el orden lugar, actividad y relación
@@ -32,6 +32,12 @@ public class ClueSpot : Interactable
     {
         float scale = 1f + 0.15f * Mathf.Sin(Time.time * 4f);
         dot.localScale = new Vector3(scale, scale, 1f);
+    }
+
+    // El nombre de un sospechoso
+    public void SetName(string name)
+    {
+        source = name;
     }
 
     // Las pistas de un sospechoso
