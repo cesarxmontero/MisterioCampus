@@ -15,11 +15,19 @@ public class SpeechBubble : MonoBehaviour
     const float Corner = 30f;
     const float Margin = 16f;
     const float NextSpace = 20f;        // hueco a la derecha del texto para la E 
-    const string MarkColor = "#24418F"; 
+    const string MarkColor = "#24418F";
+    // etiqueta para el nombre
+    const float TagHeight = 38f;        
+    const float TagPadding = 16f;
+    const float TagInset = 14f;
+    const float TagOverlap = 10f;
+    const float TagTilt = 0f;  // por si quiero torcerlo pero no me gusta
 
     [SerializeField] TMP_Text text;      
     [SerializeField] RectTransform tail; // el pico
     [SerializeField] GameObject next;    // la E 
+    [SerializeField] RectTransform nameTag; // etiqueta nombre
+    [SerializeField] TMP_Text nameText;
 
     float rightPadding;  // el margen derecho del texto que hay puesto en la escena
 
@@ -60,6 +68,11 @@ public class SpeechBubble : MonoBehaviour
     public void Hide()
     {
         gameObject.SetActive(false);
+    }
+    // El nombre de quien habla
+    public void SetName(string name)
+    {
+        nameText.text = name;
     }
 
     // Escribe el texto letra a letra. Con E o un clic sale entero de golpe
@@ -128,6 +141,7 @@ public class SpeechBubble : MonoBehaviour
     }
 
     // La pone encima de su punto 
+    // La pone encima de su punto 
     public void Place(SpeechBubble avoid)
     {
         Camera cam = Camera.main;
@@ -156,9 +170,10 @@ public class SpeechBubble : MonoBehaviour
         }
 
         float margin = Margin * scale;
+        float rise = nameTag != null ? (TagHeight - TagOverlap) * scale : 0f; // lo que sobresale la etiqueta por arriba
         left = Mathf.Clamp(left, margin, Screen.width - margin - width);
-        bottom = Mathf.Min(bottom, Screen.height - margin - height);
-        area = new Rect(left, bottom, width, height);
+        bottom = Mathf.Min(bottom, Screen.height - margin - height - rise);
+        area = new Rect(left, bottom, width, height + rise);
 
         // el pico apunta a la cabeza
         float tip = Mathf.Clamp(point.x - left, corner, width - corner) / scale;
@@ -166,6 +181,21 @@ public class SpeechBubble : MonoBehaviour
         Box.position = new Vector3(left + tip * scale, bottom, 0f);
         tail.anchoredPosition = new Vector2(tip, 1f); 
         Box.localScale = Vector3.one * Mathf.Lerp(0.8f, 1f, (Time.time - shownAt) / PopTime);
+        if (nameTag != null)
+            PlaceTag();
+    }
+
+    // La etiqueta en la esquina de arriba del lado de quien habla
+    void PlaceTag()
+    {
+        float right = side < 0 ? 1f : 0f; // el lado
+        nameTag.anchorMin = new Vector2(right, 1f);
+        nameTag.anchorMax = new Vector2(right, 1f);
+        nameTag.pivot = new Vector2(right, 0f);
+        nameTag.anchoredPosition = new Vector2(side < 0 ? -TagInset : TagInset, -TagOverlap);
+        nameTag.localRotation = Quaternion.Euler(0f, 0f, side < 0 ? -TagTilt : TagTilt);
+        // animacion
+        nameTag.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, (Time.time - shownAt - PopTime) / PopTime);
     }
 
     // Ajusta el tamaño al texto
@@ -176,6 +206,8 @@ public class SpeechBubble : MonoBehaviour
         float width = Mathf.Min(size.x, MaxWidth - 2f) + 2f + inner.offsetMin.x - inner.offsetMax.x;
         float height = size.y + inner.offsetMin.y - inner.offsetMax.y;
         Box.sizeDelta = new Vector2(width, height);
+        if (nameTag != null) // etiqueta
+            nameTag.sizeDelta = new Vector2(nameText.GetPreferredValues(nameText.text).x + TagPadding * 2f, TagHeight);
     }
 
     // Una opción por línea

@@ -342,7 +342,10 @@ public class DemoGame : MonoBehaviour
         // el jugador mira hacia lo que usa y los sospechosos se giran hacia él
         player.Face(spot.transform.position.x);
         if (!spot.IsEvidence)
+        {
             spot.Face(player.transform.position.x, false);
+            bubble.SetName(spot.Source); // nombre en la burbuja
+        }
         int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
 
         int clue = NextClue(spot);
