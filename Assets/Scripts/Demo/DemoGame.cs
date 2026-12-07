@@ -20,8 +20,8 @@ public class DemoGame : MonoBehaviour
     // Colores 
     const string MarkColor = "#24418F";
     const string GrayColor = "#5C5047";
-    const string CrossedColor = "#7080AD";
     const string SureColor = "#AD3829";
+    const string HandFont = "PatrickHand-Regular SDF";
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
     [SerializeField] TMP_InputField seedInput; // para repetir un caso, en la pantalla de inicio
@@ -53,6 +53,10 @@ public class DemoGame : MonoBehaviour
     [SerializeField] TMP_Text stampText;  // sello
     [SerializeField] Image stampFrame;    // marco
     [SerializeField] TMP_Text stepsLabel;
+    [SerializeField] TMP_Text endFooter;   // las pistas y el tiempo
+    [SerializeField] Image culpritPhoto;   // el dibujo del culpable en la foto
+    [SerializeField] TMP_Text culpritName; // y su nombre debajo
+    [SerializeField] bool showDifficulty;  // la dificultad calculada en la ficha. Se apaga para las pruebas
 
     CaseDefinition currentCase;
     Solution solution;
@@ -70,6 +74,8 @@ public class DemoGame : MonoBehaviour
     bool talking;       // true mientras dura una conversación
     Report endReport;   // el informe presentado
     bool showSteps;
+    float startedAt;    // cuando empieza
+    float caseTime;     // tiempo
 
     void Start()
     {
@@ -208,6 +214,7 @@ public class DemoGame : MonoBehaviour
         player.CanMove = true;
         Deselect();
         messageText.text = "A y D para andar, E para usar y Tab para la libreta.";
+        startedAt = Time.time;
     }
 
     // Campus
@@ -580,6 +587,7 @@ public class DemoGame : MonoBehaviour
     void ShowResolution(Report report)
     {
         endReport = report;
+        caseTime = Time.time - startedAt;
         showSteps = false;
         WriteEnd();
         StartCoroutine(Stamp());
@@ -614,12 +622,18 @@ public class DemoGame : MonoBehaviour
     void WriteEnd()
     {
         stampText.gameObject.SetActive(!showSteps);
-        stepsLabel.text = showSteps ? "Volver a la ficha" : "Cómo se resolvía";
-        string text = "<size=70%><color=" + GrayColor + ">Caso " + currentSeed + ", " + LevelNames[currentLevel] + "</color></size>\n";
+        stepsLabel.text = showSteps ? "← Volver a la ficha" : "Cómo se resolvía →";
+        int culprit = solution.WhoWasIn(currentCase.CrimePlace);
+        ShowCulprit(currentCase.Suspects[culprit]);
+        // abajo las pistas y el tiempo, la dificultad solo si la activo
+        endFooter.text = found.Count + " de " + currentCase.Clues.Count + " pistas · " + Duration(caseTime);
+        if (showDifficulty)
+            endFooter.text += " · dificultad " + humanResult.TotalCost();
+        string text = "<size=75%><color=" + GrayColor + "><b><uppercase><cspace=0.12em>Informe del caso " + currentSeed + " · " + LevelNames[currentLevel] + "</cspace></uppercase></b></color></size>\n";
 
         if (showSteps)
         {
-            text += "<b>Cómo se resolvía</b>  <size=70%><color=" + GrayColor + ">" + humanResult.Steps.Count + " pasos, dificultad " + humanResult.TotalCost() + "</color></size>\n<size=80%>";
+            text += "<b>Cómo se resolvía</b>  <size=70%><color=" + GrayColor + ">" + humanResult.Steps.Count + " pasos</color></size>\n<size=80%>";
             for (int i = 0; i < humanResult.Steps.Count; i++)
                 text += (i + 1) + ". " + humanResult.Steps[i].Text + "\n";
             endText.text = text + "</size>";
@@ -627,7 +641,6 @@ public class DemoGame : MonoBehaviour
         }
 
         // sello + marco
-        int culprit = solution.WhoWasIn(currentCase.CrimePlace);
         int mistakes = endReport.Mistakes(solution);
         if (mistakes == 0)
             stampText.text = "RESUELTO";
@@ -639,20 +652,19 @@ public class DemoGame : MonoBehaviour
             stampText.text = mistakes + " ERRORES";
         Color ink;
         ColorUtility.TryParseHtmlString(mistakes == 0 ? MarkColor : SureColor, out ink);
+        ink.a = 0.88f;
         stampText.color = ink;
         stampFrame.color = ink;
 
         // quien fue y una fila por sospechoso
-        text += "<size=180%><b>Fue " + currentCase.Suspects[culprit] + ".</b></size>\n\n";
+        text += "<size=270%><b>Fue " + currentCase.Suspects[culprit] + ".</b></size>\n<line-height=62>\n";
         for (int s = 0; s < currentCase.Suspects.Count; s++)
         {
-            text += "<b>" + currentCase.Suspects[s] + "</b><pos=220>" + Answer(currentCase.Places, endReport.PlaceOf[s], solution.PlaceOf[s])
-                + "<pos=760>" + Answer(currentCase.Activities, endReport.ActivityOf[s], solution.ActivityOf[s]) + "\n";
+            text += "<size=33><b>" + currentCase.Suspects[s] + "</b><pos=150><font=\"" + HandFont + "\"><color=" + MarkColor + ">"
+                + Answer(currentCase.Places, endReport.PlaceOf[s], solution.PlaceOf[s]) + "<pos=490>"
+                + Answer(currentCase.Activities, endReport.ActivityOf[s], solution.ActivityOf[s]) + "</color></font></size>\n";
         }
-        // marcador
-        text += "\n\n<size=220%><color=" + MarkColor + "><b>" + found.Count + "/" + currentCase.Clues.Count
-            + "<pos=440>" + humanResult.TotalCost() + "</b></color></size>\n";
-        endText.text = text + "<size=80%><color=" + GrayColor + ">pistas<pos=440>dificultad</color></size>";
+        endText.text = text;
     }
 
     // Lo que puso el jugador. Si está mal lo corrige
@@ -660,7 +672,31 @@ public class DemoGame : MonoBehaviour
     {
         if (put == right)
             return names[right];
-        return "<color=" + CrossedColor + "><s>" + names[put] + "</s></color> <color=" + SureColor + ">" + names[right] + "</color>";
+        return "<s>" + names[put] + "</s> <color=" + SureColor + ">" + names[right] + "</color>";
+    }
+
+    // La foto del culpable con el dibujo de su modelo
+    void ShowCulprit(string name)
+    {
+        culpritName.text = name;
+        List<ClueSpot> models = new List<ClueSpot>(boys);
+        models.AddRange(girls);
+        foreach (ClueSpot model in models)
+        {
+            if (model.Source != name)
+                continue;
+            Sprite body = model.transform.Find("Cuerpo").GetComponent<SpriteRenderer>().sprite;
+            culpritPhoto.sprite = body;
+            float width = culpritPhoto.rectTransform.sizeDelta.x;
+            culpritPhoto.rectTransform.sizeDelta = new Vector2(width, width * body.rect.height / body.rect.width);
+        }
+    }
+
+    // se pasa a min y segundos
+    static string Duration(float seconds)
+    {
+        int total = Mathf.RoundToInt(seconds);
+        return total / 60 + " min " + total % 60 + " s";
     }
 
     // "en la cafetería" o "cenando"
