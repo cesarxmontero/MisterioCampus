@@ -5,10 +5,12 @@ using UnityEngine;
 public class ClueSpot : Interactable
 {
     const float TwinkleTime = 1.6f; 
+    const float TurnTime = 0.2f; 
 
     string source; // quién da las pistas (sospechoso o indicio)
     [SerializeField] Transform dot; 
     Vector3 dotSize; // tamaño del brillo
+    float facing = 1f; // 1 izquierda -1 derecha
 
     // Solo en los indicios. Un dibujo y un nombre por cada tipo de pista, en el orden lugar, actividad y relación
     [SerializeField] GameObject[] drawings;
@@ -32,6 +34,13 @@ public class ClueSpot : Interactable
         float t = (1f - Mathf.Cos(Time.time * Mathf.PI / TwinkleTime)) / 2f;
         dot.localScale = dotSize * Mathf.Lerp(0.8f, 1.1f, t);
         dot.localRotation = Quaternion.Euler(0f, 0f, 18f * t);
+
+        // pequeña animacion
+        if (IsEvidence)
+            return;
+        Vector3 size = transform.localScale;
+        size.x = Mathf.MoveTowards(size.x, facing, 2f / TurnTime * Time.deltaTime);
+        transform.localScale = size;
     }
 
     // El nombre de un sospechoso
@@ -44,6 +53,13 @@ public class ClueSpot : Interactable
     public void SetClues(List<int> newClues)
     {
         clues = newClues;
+    }
+
+    public void Face(float x, bool now)
+    {
+        facing = x < transform.position.x ? 1f : -1f;
+        if (now)
+            transform.localScale = new Vector3(facing, 1f, 1f);
     }
 
     // La pista de un indicio. Enseña el dibujo de su tipo y se pone su nombre

@@ -38,7 +38,7 @@ public class Player : MonoBehaviour
         // Mira hacia donde anda y da un pequeño bote al caminar, así se nota que anda sin tener animación
         if (direction != 0f)
         {
-            sprite.flipX = direction < 0f;
+            sprite.flipX = direction > 0f; // su dibujo mira a la izquierda
             walkTime += Time.deltaTime;
         }
         else
@@ -54,5 +54,11 @@ public class Player : MonoBehaviour
         Vector3 position = transform.position;
         position.x = x;
         transform.position = position;
+    }
+
+    // girar hacia x
+    public void Face(float x)
+    {
+        sprite.flipX = x > transform.position.x;
     }
 }

@@ -249,6 +249,7 @@ public class DemoGame : MonoBehaviour
             int i = random.Next(free.Count);
             model.transform.SetParent(free[i].parent);
             model.transform.position = free[i].position;
+            model.Face(0f, true);
             free.RemoveAt(i);
         }
     }
@@ -332,6 +333,10 @@ public class DemoGame : MonoBehaviour
         spot.MarkFound(true);
         player.CanMove = false;
         prompt.Hide();
+        // el jugador mira hacia lo que usa y los sospechosos se giran hacia él
+        player.Face(spot.transform.position.x);
+        if (!spot.IsEvidence)
+            spot.Face(player.transform.position.x, false);
         int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
 
         int clue = NextClue(spot);
