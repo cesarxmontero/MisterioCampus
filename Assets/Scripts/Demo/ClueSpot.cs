@@ -2,11 +2,13 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Alguien o algo del campus que da pistas, un sospechoso o un indicio
-// Mientras le quedan pistas por apuntar tiene un punto que late encima
 public class ClueSpot : Interactable
 {
+    const float TwinkleTime = 1.6f; 
+
     string source; // quién da las pistas (sospechoso o indicio)
     [SerializeField] Transform dot; 
+    Vector3 dotSize; // tamaño del brillo
 
     // Solo en los indicios. Un dibujo y un nombre por cada tipo de pista, en el orden lugar, actividad y relación
     [SerializeField] GameObject[] drawings;
@@ -17,21 +19,19 @@ public class ClueSpot : Interactable
     public string Source => source;
     public List<int> Clues => clues;
     public bool IsEvidence => drawings.Length > 0;
-    // donde sale su burbuja
-    public Vector3 Head
+    public override string Verb => IsEvidence ? "Mirar" : "Hablar";
+
+    void Awake()
     {
-        get
-        {
-            float top = transform.position.y;
-            foreach (SpriteRenderer part in GetComponentsInChildren<SpriteRenderer>())
-                top = Mathf.Max(top, part.bounds.max.y);
-            return new Vector3(transform.position.x, top, 0f);
-        }
+        dotSize = dot.localScale;
     }
+
+    // animacion brillito
     void Update()
     {
-        float scale = 1f + 0.15f * Mathf.Sin(Time.time * 4f);
-        dot.localScale = new Vector3(scale, scale, 1f);
+        float t = (1f - Mathf.Cos(Time.time * Mathf.PI / TwinkleTime)) / 2f;
+        dot.localScale = dotSize * Mathf.Lerp(0.8f, 1.1f, t);
+        dot.localRotation = Quaternion.Euler(0f, 0f, 18f * t);
     }
 
     // El nombre de un sospechoso

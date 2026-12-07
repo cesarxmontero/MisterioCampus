@@ -1,13 +1,21 @@
 using UnityEngine;
 
 // Algo del campus que se usa con E, como un sospechoso, un objeto o una puerta
-// Cuando es lo que el jugador tiene más cerca, enseña la tecla E encima
+// sale encima el aviso de la E con lo que hace
 public abstract class Interactable : MonoBehaviour
 {
-    [SerializeField] GameObject key; // la tecla E
+    // lo que pasa al pulsar E, hablar, mirar o cruzar
+    public abstract string Verb { get; }
 
-    public void SetNear(bool near)
+    // aqui sale el aviso de la E y en los sospechosos su burbuja
+    public Vector3 Head
     {
-        key.SetActive(near);
+        get
+        {
+            float top = transform.position.y;
+            foreach (SpriteRenderer part in GetComponentsInChildren<SpriteRenderer>())
+                top = Mathf.Max(top, part.bounds.max.y);
+            return new Vector3(transform.position.x, top, 0f);
+        }
     }
 }

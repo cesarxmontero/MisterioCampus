@@ -41,6 +41,7 @@ public class DemoGame : MonoBehaviour
     [Header("Textos del campus")]
     [SerializeField] TMP_Text placeText;
     [SerializeField] TMP_Text messageText;
+    [SerializeField] Prompt prompt; // el aviso de la E
     
     [Header("Burbujas")]
     [SerializeField] SpeechBubble bubble;       // la de los sospechosos
@@ -115,8 +116,10 @@ public class DemoGame : MonoBehaviour
 
         // Lo que está más cerca enseña la E, y con E se usa
         Interactable nearest = NearestInteractable();
-        foreach (Interactable thing in places[current].GetComponentsInChildren<Interactable>())
-            thing.SetNear(thing == nearest);
+        if (nearest == null)
+            prompt.Hide();
+        else
+            prompt.Show(nearest);
         if (nearest == null || !keyboard.eKey.wasPressedThisFrame)
             return;
 
@@ -287,8 +290,7 @@ public class DemoGame : MonoBehaviour
         placeText.text = Capitalize(currentCase.Places[current]);
 
         // ninguna E encendida al entrar, la que toque se enciende cuando el jugador se acerque
-        foreach (Interactable thing in places[current].GetComponentsInChildren<Interactable>())
-            thing.SetNear(false);
+        prompt.Hide();
 
         // cuántas pistas de esta sala faltan por apuntar
         int missing = 0;
@@ -303,7 +305,7 @@ public class DemoGame : MonoBehaviour
         if (missing == 0)
             messageText.text = "En esta sala ya no queda nada nuevo.";
         else
-            messageText.text = "Busca los puntos y pulsa E.";
+            messageText.text = "Busca los brillos y pulsa E.";
     }
 
     // Lo más cercano al jugador en esta sala con lo que se puede hacer algo, o null si no hay nada a tiro
@@ -329,8 +331,7 @@ public class DemoGame : MonoBehaviour
         talking = true;
         spot.MarkFound(true);
         player.CanMove = false;
-        foreach (Interactable thing in places[current].GetComponentsInChildren<Interactable>())
-            thing.SetNear(false);
+        prompt.Hide();
         int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
 
         int clue = NextClue(spot);
@@ -536,6 +537,7 @@ public class DemoGame : MonoBehaviour
         if (talking || changingPlace)
             return; // en mitad de una conversación o de un fundido no se abre
         notebookScreen.SetActive(true);
+        prompt.Hide();
         notebook.Refresh();
         player.CanMove = false;
         Deselect();
