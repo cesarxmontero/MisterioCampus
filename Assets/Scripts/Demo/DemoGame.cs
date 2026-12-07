@@ -197,7 +197,7 @@ public class DemoGame : MonoBehaviour
         notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
         NameSuspects();
         PlaceSuspects(seed);
-        PlaceClues(placement);
+        PlaceClues(placement, seed);
 
         startScreen.SetActive(false);
         hud.SetActive(true);
@@ -255,12 +255,15 @@ public class DemoGame : MonoBehaviour
     }
 
     // Da a cada sospechoso sus pistas y pone los indicios en los huecos de cada sala. Lo que sobra se esconde
+    // Cada indicio lleva un dibujo de su tipo al azar con la semilla, sin repetir en la sala si se puede
     // El true es para que también encuentre los de las salas apagadas
-    void PlaceClues(CluePlacement placement)
+    void PlaceClues(CluePlacement placement, int seed)
     {
+        System.Random random = new System.Random(seed);
         for (int r = 0; r < places.Length; r++)
         {
             int slot = 0;
+            List<string> used = new List<string>(); // los dibujos que ya salen en esta sala
             foreach (ClueSpot spot in places[r].GetComponentsInChildren<ClueSpot>(true))
             {
                 if (spot.IsEvidence)
@@ -269,7 +272,10 @@ public class DemoGame : MonoBehaviour
                     slot++;
                     spot.gameObject.SetActive(clue != -1);
                     if (clue != -1)
-                        spot.SetEvidence(clue, (int)CluePlacement.KindOf(currentCase.Clues[clue]));
+                    {
+                        int drawing = spot.PickDrawing((int)CluePlacement.KindOf(currentCase.Clues[clue]), used, random);
+                        spot.SetEvidence(clue, drawing);
+                    }
                 }
                 else
                 {
