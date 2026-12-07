@@ -18,11 +18,10 @@ public class DemoGame : MonoBehaviour
     const float DoorGap = 1.5f;     // la distancia del jugador al cruzar una sala
     static readonly string[] LevelNames = { "Fácil", "Normal", "Difícil" };
     // Colores 
-    const string MarkColor = "#6B4FA0";
-    const string GrayColor = "#6F6582";
-    const string CrossedColor = "#9A90A8";
-    const string SureColor = "#C2571A";
-
+    const string MarkColor = "#24418F";
+    const string GrayColor = "#5C5047";
+    const string CrossedColor = "#7080AD";
+    const string SureColor = "#AD3829";
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
     [SerializeField] TMP_InputField seedInput; // para repetir un caso, en la pantalla de inicio

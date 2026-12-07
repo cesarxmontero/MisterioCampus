@@ -7,7 +7,7 @@ using UnityEngine.Events;
 // En los desplegables salen todas las opciones del caso
 public class ReportRow : MonoBehaviour
 {
-    const string QuestionColor = "#9A90A8";
+    const string QuestionColor = "#7A6E62";
 
     [SerializeField] TMP_Text sentence;
     [SerializeField] TMP_Dropdown placeDropdown;

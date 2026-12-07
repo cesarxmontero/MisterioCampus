@@ -22,12 +22,12 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     [SerializeField] TMP_Text reportText; 
 
     // Colores
-    const string HeaderColor = "#6B4FA0";  // morado, para los títulos
-    const string SourceColor = "#6F6582";  // gris oscuro, para quién dio cada pista
-    const string SureColor = "#C2571A";    // naranja, lo único que le queda a alguien
-    const string CrossedColor = "#9A90A8"; // gris claro, tachado
-    static readonly Color OpenTabColor = new Color32(243, 233, 218, 255);   // #F3E9DA
-    static readonly Color ClosedTabColor = new Color32(217, 205, 190, 255); // #D9CDBE
+    const string HeaderColor = "#2A2420";
+    const string SourceColor = "#24418F";
+    const string SureColor = "#AD3829";
+    const string CrossedColor = "#7080AD";
+    static readonly Color OpenTabColor = new Color32(239, 228, 206, 255);   // #EFE4CE
+    static readonly Color ClosedTabColor = new Color32(201, 185, 148, 255); // #C9B994
 
     CaseDefinition currentCase;
     string title; // por ejemplo "Caso 48213, Normal"
@@ -140,7 +140,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         Refresh();
     }
 
-    // La pestaña abierta va en morado y la otra en gris
+    // La pestaña abierta color asi como papel y la otra más oscura
     static void PaintTab(Image tab, string name, bool open)
     {
         TMP_Text label = tab.GetComponentInChildren<TMP_Text>();
@@ -152,7 +152,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         else
         {
             tab.color = ClosedTabColor;
-            label.text = "<color=" + SourceColor + ">" + name + "</color>";
+            label.text = name;
         }
     }
 

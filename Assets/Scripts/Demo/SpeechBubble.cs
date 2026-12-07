@@ -15,7 +15,7 @@ public class SpeechBubble : MonoBehaviour
     const float Corner = 30f;
     const float Margin = 16f;
     const float NextSpace = 20f;        // hueco a la derecha del texto para la E 
-    const string MarkColor = "#6B4FA0"; 
+    const string MarkColor = "#24418F"; 
 
     [SerializeField] TMP_Text text;      
     [SerializeField] RectTransform tail; // el pico
