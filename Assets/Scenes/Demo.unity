@@ -1049,9 +1049,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -149.70001}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &79490870
@@ -3923,7 +3923,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &339910866
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5956,9 +5956,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -63.9}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &546278807
@@ -8942,9 +8942,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -321.30002}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &725085186
@@ -10242,6 +10242,11 @@ MonoBehaviour:
   sentence: {fileID: 780495977}
   placeDropdown: {fileID: 947274982}
   activityDropdown: {fileID: 638659612}
+  line: {fileID: 21300000, guid: 89fc3ff1a3664af1849e6c2eac17923c, type: 3}
+  arrow: {fileID: 21300000, guid: f925113e5e464fcb8921eaa30dea4ad9, type: 3}
+  paper: {fileID: 21300000, guid: eff6732995f344c692078687536ce95c, type: 3}
+  marker: {fileID: 21300000, guid: 2d1765d360354475bcd39e077dcaec2e, type: 3}
+  tick: {fileID: 21300000, guid: 854d88a0784746f485920af541bc2a06, type: 3}
 --- !u!1 &795558474
 GameObject:
   m_ObjectHideFlags: 0
@@ -10821,9 +10826,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -664.5}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &851071504
@@ -12663,9 +12668,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -492.9}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1011521212
@@ -14484,9 +14489,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -750.3}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1160142046
@@ -15039,9 +15044,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -578.7}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1209137492
@@ -15762,9 +15767,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -407.1}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1274936661
@@ -16208,6 +16213,11 @@ MonoBehaviour:
   sentence: {fileID: 548634842}
   placeDropdown: {fileID: 1541657641}
   activityDropdown: {fileID: 1557273122}
+  line: {fileID: 21300000, guid: 89fc3ff1a3664af1849e6c2eac17923c, type: 3}
+  arrow: {fileID: 21300000, guid: f925113e5e464fcb8921eaa30dea4ad9, type: 3}
+  paper: {fileID: 21300000, guid: eff6732995f344c692078687536ce95c, type: 3}
+  marker: {fileID: 21300000, guid: 2d1765d360354475bcd39e077dcaec2e, type: 3}
+  tick: {fileID: 21300000, guid: 854d88a0784746f485920af541bc2a06, type: 3}
 --- !u!1 &1305354548
 GameObject:
   m_ObjectHideFlags: 0
@@ -17367,6 +17377,11 @@ MonoBehaviour:
   sentence: {fileID: 928436803}
   placeDropdown: {fileID: 745060688}
   activityDropdown: {fileID: 1744902957}
+  line: {fileID: 21300000, guid: 89fc3ff1a3664af1849e6c2eac17923c, type: 3}
+  arrow: {fileID: 21300000, guid: f925113e5e464fcb8921eaa30dea4ad9, type: 3}
+  paper: {fileID: 21300000, guid: eff6732995f344c692078687536ce95c, type: 3}
+  marker: {fileID: 21300000, guid: 2d1765d360354475bcd39e077dcaec2e, type: 3}
+  tick: {fileID: 21300000, guid: 854d88a0784746f485920af541bc2a06, type: 3}
 --- !u!1 &1398051296
 GameObject:
   m_ObjectHideFlags: 0
@@ -19611,9 +19626,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -836.1}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1646444981
@@ -21278,9 +21293,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 769799284}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 25.5, y: -235.5}
   m_SizeDelta: {x: 33, y: 15}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1823169375
@@ -23581,6 +23596,11 @@ MonoBehaviour:
   sentence: {fileID: 425922439}
   placeDropdown: {fileID: 638912441}
   activityDropdown: {fileID: 1142383465}
+  line: {fileID: 21300000, guid: 89fc3ff1a3664af1849e6c2eac17923c, type: 3}
+  arrow: {fileID: 21300000, guid: f925113e5e464fcb8921eaa30dea4ad9, type: 3}
+  paper: {fileID: 21300000, guid: eff6732995f344c692078687536ce95c, type: 3}
+  marker: {fileID: 21300000, guid: 2d1765d360354475bcd39e077dcaec2e, type: 3}
+  tick: {fileID: 21300000, guid: 854d88a0784746f485920af541bc2a06, type: 3}
 --- !u!1 &1985318753
 GameObject:
   m_ObjectHideFlags: 0
