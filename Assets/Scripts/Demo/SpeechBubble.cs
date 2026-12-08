@@ -36,8 +36,10 @@ public class SpeechBubble : MonoBehaviour
     float shownAt; // cuándo apareció
     Rect area;     // dónde ha quedado en la pantalla
     int chosen;
+    bool typing;
 
     public int Chosen => chosen; // la opción elegida en Choose
+    public bool Typing => typing; // mientras van saliendo las letras
 
     RectTransform Box => (RectTransform)transform;
 
@@ -67,6 +69,7 @@ public class SpeechBubble : MonoBehaviour
 
     public void Hide()
     {
+        typing = false;
         gameObject.SetActive(false);
     }
     // El nombre de quien habla
@@ -83,6 +86,7 @@ public class SpeechBubble : MonoBehaviour
         int total = text.textInfo.characterCount;
         float letters = 0f;
         text.maxVisibleCharacters = 0;
+        typing = true;
         while (letters < total)
         {
             yield return null; // la E que abre la conversación no cuenta
@@ -92,6 +96,7 @@ public class SpeechBubble : MonoBehaviour
                 letters += LettersPerSecond * Time.deltaTime;
             text.maxVisibleCharacters = (int)letters;
         }
+        typing = false;
         if (!wait)
             yield break;
         next.SetActive(true);

@@ -44,6 +44,7 @@ public class DemoGame : MonoBehaviour
     [SerializeField] TMP_Text placeText;
     [SerializeField] TMP_Text messageText;
     [SerializeField] Prompt prompt; // el aviso de la E
+    [SerializeField] Bump notebookBump;
     
     [Header("Burbujas")]
     [SerializeField] SpeechBubble bubble;       // la de los sospechosos
@@ -356,6 +357,7 @@ public class DemoGame : MonoBehaviour
         {
             spot.Face(player.transform.position.x, false);
             bubble.SetName(spot.Source); // nombre en la burbuja
+            spot.Speak(bubble);
         }
         int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
 
@@ -398,6 +400,7 @@ public class DemoGame : MonoBehaviour
         }
 
         spot.MarkFound(NextClue(spot) == -1 && KeptBy(spot) == null);
+        spot.Speak(null);
         bubble.Hide();
         playerBubble.Hide();
         player.CanMove = true;
@@ -455,6 +458,7 @@ public class DemoGame : MonoBehaviour
         found.Add(clue);
         sources.Add(source);
         messageText.text = "Pista " + found.Count + " de " + currentCase.Clues.Count + " en la libreta.";
+        notebookBump.Play();
     }
 
     string ClueText(int clue)

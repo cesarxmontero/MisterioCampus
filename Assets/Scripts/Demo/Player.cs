@@ -7,17 +7,22 @@ public class Player : MonoBehaviour
 {
     [SerializeField] float speed = 5f;   // unidades por segundo
     [SerializeField] float limit = 8.9f; // hasta dónde puede llegar desde el centro de la sala
+    const float Sway = 2.5f;
+    const float BreathTime = 3.4f;  // respira cuando está quieto
+    const float BreathSize = 0.01f;
 
     public bool CanMove; // se apaga cuando hay una pantalla encima como la libreta
     public Vector3 Head => new Vector3(transform.position.x, sprite.bounds.max.y, 0f);  // donde sale su burbuja
     SpriteRenderer sprite;
     float baseY;
     float walkTime;
+    Vector3 baseScale;
 
     void Awake()
     {
         sprite = GetComponent<SpriteRenderer>();
         baseY = transform.position.y;
+        baseScale = transform.localScale;
     }
 
     void Update()
@@ -46,6 +51,13 @@ public class Player : MonoBehaviour
         position.y = baseY + Mathf.Abs(Mathf.Sin(walkTime * 10f)) * 0.08f;
 
         transform.position = position;
+
+        // se balancea al andar y respira cuando está quieto
+        transform.localRotation = Quaternion.Euler(0f, 0f, Mathf.Sin(walkTime * 10f) * Sway);
+        float breath = 1f;
+        if (direction == 0f)
+            breath += BreathSize * Mathf.Sin(Time.time * 2f * Mathf.PI / BreathTime);
+        transform.localScale = new Vector3(baseScale.x, baseScale.y * breath, baseScale.z);
     }
 
     // Lo pone en otra x, por ejemplo al entrar en una sala por una puerta

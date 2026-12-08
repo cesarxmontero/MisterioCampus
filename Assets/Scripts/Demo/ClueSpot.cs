@@ -7,11 +7,22 @@ public class ClueSpot : Interactable
     const float TwinkleTime = 1.6f; 
     const float TurnTime = 0.2f; 
     const float DotGap = 0.35f;  // entre lo alto del dibujo de un indicio y su brillo
+    const float BreathSize = 0.012f; // lo que se estira hacia arriba al coger aire
+    const float HopTime = 0.25f;     // saltito al girarse hacia ti
+    const float HopHeight = 0.12f;
+    const float TalkBob = 0.04f;     // lo que bota mientras le salen las letras
 
     string source; // quién da las pistas (sospechoso o indicio)
     [SerializeField] Transform dot; 
     Vector3 dotSize; // tamaño del brillo
     float facing = 1f; // 1 izquierda -1 derecha
+    Transform body;
+    Vector3 bodyPosition;
+    Vector3 bodyScale;
+    float breathTime;   // para que respiren diferente
+    float breathOffset;
+    float hopAt = -1f;
+    SpeechBubble voice;
 
     // Solo en los indicios. Cada hueco es de un tipo de pista, en orden lugar, actividad, relación, lugar etc
     // 0 lugar, 1 actividad, 2 relación, 3 lugar, 4 actividad, 5 relación, 6 lugar
@@ -28,6 +39,14 @@ public class ClueSpot : Interactable
     void Awake()
     {
         dotSize = dot.localScale;
+        body = transform.Find("Cuerpo"); // los indicios no tienen
+        if (body != null)
+        {
+            bodyPosition = body.localPosition;
+            bodyScale = body.localScale;
+        }
+        breathTime = Random.Range(2.6f, 3.8f);
+        breathOffset = Random.Range(0f, breathTime);
     }
 
     // animacion brillito
@@ -43,6 +62,18 @@ public class ClueSpot : Interactable
         Vector3 size = transform.localScale;
         size.x = Mathf.MoveTowards(size.x, facing, 2f / TurnTime * Time.deltaTime);
         transform.localScale = size;
+
+        // respira, salta al girarse y bota al hablar
+        if (body == null)
+            return;
+        float breath = 1f + BreathSize * Mathf.Sin((Time.time + breathOffset) * 2f * Mathf.PI / breathTime);
+        float lift = 0f;
+        if (Time.time - hopAt < HopTime)
+            lift = Mathf.Sin((Time.time - hopAt) / HopTime * Mathf.PI) * HopHeight;
+        if (voice != null && voice.Typing)
+            lift += Mathf.Abs(Mathf.Sin(Time.time * 12f)) * TalkBob;
+        body.localScale = new Vector3(bodyScale.x, bodyScale.y * breath, bodyScale.z);
+        body.localPosition = bodyPosition + new Vector3(0f, lift, 0f);
     }
 
     // El nombre de un sospechoso
@@ -62,6 +93,14 @@ public class ClueSpot : Interactable
         facing = x < transform.position.x ? 1f : -1f;
         if (now)
             transform.localScale = new Vector3(facing, 1f, 1f);
+        else
+            hopAt = Time.time; // saltito al girarse hacia quien le habla
+    }
+
+    // Animacion mientras habla
+    public void Speak(SpeechBubble bubble)
+    {
+        voice = bubble;
     }
 
     // La pista de un indicio con el dibujo que le toca
