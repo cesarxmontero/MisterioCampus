@@ -275,7 +275,9 @@ public class DemoGame : MonoBehaviour
         for (int r = 0; r < places.Length; r++)
         {
             int slot = 0;
-            List<string> used = new List<string>(); // los dibujos que ya salen en esta sala
+            List<ClueSpot> evidence = new List<ClueSpot>();
+            List<int> clues = new List<int>();
+            List<int> kinds = new List<int>();
             foreach (ClueSpot spot in places[r].GetComponentsInChildren<ClueSpot>(true))
             {
                 if (spot.IsEvidence)
@@ -285,8 +287,9 @@ public class DemoGame : MonoBehaviour
                     spot.gameObject.SetActive(clue != -1);
                     if (clue != -1)
                     {
-                        int drawing = spot.PickDrawing((int)CluePlacement.KindOf(currentCase.Clues[clue]), used, random);
-                        spot.SetEvidence(clue, drawing);
+                        evidence.Add(spot);
+                        clues.Add(clue);
+                        kinds.Add((int)CluePlacement.KindOf(currentCase.Clues[clue]));
                     }
                 }
                 else
@@ -298,6 +301,11 @@ public class DemoGame : MonoBehaviour
                 }
                 spot.MarkFound(false);
             }
+
+            // los dibujos al final, los de toda la sala a la vez
+            int[] shown = ClueSpot.PickDrawings(evidence, kinds, random);
+            for (int i = 0; i < evidence.Count; i++)
+                evidence[i].SetEvidence(clues[i], shown[i]);
         }
     }
 

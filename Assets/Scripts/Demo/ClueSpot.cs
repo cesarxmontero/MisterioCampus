@@ -129,26 +129,52 @@ public class ClueSpot : Interactable
         dot.localPosition = new Vector3(0f, top + DotGap, 0f);
     }
 
-    // dibujo al azar de ese tipo sin repetir en la sala si se puede y lo apunta en used
-    public int PickDrawing(int kind, List<string> used, System.Random random)
+    // Los dibujos de los indicios de una sala elegidos a la vez para que se repitan lo menos posible
+    public static int[] PickDrawings(List<ClueSpot> spots, List<int> kinds, System.Random random)
     {
-        List<int> mine = new List<int>(); // los huecos de ese tipo con dibujo
-        for (int i = kind; i < drawings.Length; i += 3)
+        List<int>[] options = new List<int>[spots.Count]; // los huecos de su tipo con dibujo
+        for (int s = 0; s < spots.Count; s++)
         {
-            if (drawings[i] != null)
-                mine.Add(i);
+            options[s] = new List<int>();
+            for (int i = kinds[s]; i < spots[s].drawings.Length; i += 3)
+            {
+                if (spots[s].drawings[i] != null)
+                    options[s].Add(i);
+            }
         }
-        List<int> free = new List<int>();
-        foreach (int i in mine)
+
+        List<int[]> best = new List<int[]>();
+        int fewest = int.MaxValue;
+        int[] pick = new int[spots.Count]; // la opción de cada indicio en esta vuelta
+        while (true)
         {
-            if (!used.Contains(drawings[i].name))
-                free.Add(i);
+            int[] combo = new int[spots.Count];
+            HashSet<string> seen = new HashSet<string>(); // los dibujos distintos que salen
+            for (int s = 0; s < spots.Count; s++)
+            {
+                combo[s] = options[s][pick[s]];
+                seen.Add(spots[s].drawings[combo[s]].name);
+            }
+            int repeats = spots.Count - seen.Count;
+            if (repeats < fewest)
+            {
+                fewest = repeats;
+                best.Clear();
+            }
+            if (repeats == fewest)
+                best.Add(combo);
+
+            // la siguiente combinación
+            int d = 0;
+            while (d < spots.Count && ++pick[d] == options[d].Count)
+            {
+                pick[d] = 0;
+                d++;
+            }
+            if (d == spots.Count)
+                break;
         }
-        if (free.Count == 0)
-            free = mine; // ya salen todos, se repite uno
-        int chosen = free[random.Next(free.Count)];
-        used.Add(drawings[chosen].name);
-        return chosen;
+        return best[random.Next(best.Count)];
     }
 
     public void MarkFound(bool found)
