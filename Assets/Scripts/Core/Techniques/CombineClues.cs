@@ -48,19 +48,22 @@ namespace Misterio.Core
             return null;
         }
 
-        // "Nadie estaba haciendo la actividad en el lugar". Solo sirve cuando ya se sabe
+        // "Quien estaba en el lugar no estaba haciendo la actividad". Solo sirve cuando ya se sabe
         // dónde estaba el sospechoso o qué hacía
         Step FromNegative(CaseDefinition c, CaseGrid grid, RelationClue r, int s)
         {
             string name = c.Suspects[s];
             string place = ValueText(c, Category.Place, r.Place);
             string activity = ValueText(c, Category.Activity, r.Activity);
-            string clueText = "nadie estaba " + activity + " " + place;
+            string clueText = "quien estaba " + place + " no estaba " + activity;
 
             // aquí sigue desde lo tachado en la fila
             int chain = grid.RowChain(s, Category.Place) + 1;
             if (grid.OnlyOption(s, Category.Place) == r.Place && grid.Remove(s, Category.Activity, r.Activity, chain))
                 return MakeStep(name + " estaba " + place + " y " + clueText + ", así que " + name + " no estaba " + activity + ".", chain);
+            // aquí no se sabe si había alguien en el lugar, se dice como en la pista
+            if (r.CouldBeEmpty(c))
+                clueText = "si había alguien " + place + ", no estaba " + activity;
             chain = grid.RowChain(s, Category.Activity) + 1;
             if (grid.OnlyOption(s, Category.Activity) == r.Activity && grid.Remove(s, Category.Place, r.Place, chain))
                 return MakeStep(name + " estaba " + activity + " y " + clueText + ", así que " + name + " no estaba " + place + ".", chain);

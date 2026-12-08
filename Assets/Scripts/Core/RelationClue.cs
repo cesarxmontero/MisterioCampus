@@ -2,7 +2,7 @@ namespace Misterio.Core
 {
     // Pista que relaciona un lugar con una actividad, sin decir quién era
     // Positiva, "Quien estaba en la cafetería estaba cenando" (alguien estaba ahí haciendo eso)
-    // Negativa, "Nadie estaba leyendo en la biblioteca"
+    // Negativa, "Quien estaba en la biblioteca no estaba leyendo"
     public class RelationClue : Clue
     {
         public int Place;
@@ -52,11 +52,20 @@ namespace Misterio.Core
             return changed;
         }
 
+        // Con más lugares que sospechosos alguna sala estaba vacía (la biblioteca no)
+        public bool CouldBeEmpty(CaseDefinition c)
+        {
+            return c.Places.Count > c.Suspects.Count && Place != c.CrimePlace;
+        }
+
         public override string GetText(CaseDefinition c)
         {
             if (Positive)
                 return "Quien estaba en " + c.Places[Place] + " estaba " + c.Activities[Activity] + ".";
-            return "Nadie estaba " + c.Activities[Activity] + " en " + c.Places[Place] + ".";
+            // si puede que no hubiera nadie, "quien estaba" daría a entender que sí
+            if (CouldBeEmpty(c))
+                return "Si había alguien en " + c.Places[Place] + ", no estaba " + c.Activities[Activity] + ".";
+            return "Quien estaba en " + c.Places[Place] + " no estaba " + c.Activities[Activity] + ".";
         }
     }
 }

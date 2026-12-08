@@ -119,7 +119,7 @@ namespace Misterio.Tests
         [Test]
         public void CombineClues_Negative_AriWasNotReading()
         {
-            // Nadie estaba leyendo en la biblioteca y Ari estaba en la biblioteca
+            // Quien estaba en la biblioteca no estaba leyendo y Ari estaba en la biblioteca
             CaseDefinition c = ThreeSuspects(false);
             c.Clues.Add(new RelationClue(0, 2, false));
             CaseGrid grid = new CaseGrid(3, 3, 3);
@@ -127,8 +127,43 @@ namespace Misterio.Tests
 
             Step step = new CombineClues().TryApply(c, grid);
 
-            Assert.AreEqual("Ari estaba en la biblioteca y nadie estaba leyendo en la biblioteca, así que Ari no estaba leyendo.", step.Text);
+            Assert.AreEqual("Ari estaba en la biblioteca y quien estaba en la biblioteca no estaba leyendo, así que Ari no estaba leyendo.", step.Text);
             Assert.IsFalse(grid.IsPossible(1, Category.Activity, 2));
+        }
+
+        [Test]
+        public void CombineClues_Negative_AriWasNotInTheCafeteria()
+        {
+            CaseDefinition c = ThreeSuspects(false);
+            c.Clues.Add(new RelationClue(1, 1, false));
+            CaseGrid grid = new CaseGrid(3, 3, 3);
+            grid.KeepOnly(1, Category.Activity, 1);
+
+            Step step = new CombineClues().TryApply(c, grid);
+
+            Assert.AreEqual("Ari estaba cenando y quien estaba en la cafetería no estaba cenando, así que Ari no estaba en la cafetería.", step.Text);
+            Assert.IsFalse(grid.IsPossible(1, Category.Place, 1));
+        }
+
+        [Test]
+        public void CombineClues_Negative_PlaceCouldBeEmpty()
+        {
+            CaseDefinition c = ThreeSuspects(false);
+            c.Places.Add("la residencia");
+            c.Clues.Add(new RelationClue(1, 1, false));
+            CaseGrid grid = new CaseGrid(3, 4, 3);
+            grid.KeepOnly(1, Category.Activity, 1);
+            grid.KeepOnly(2, Category.Place, 1);
+
+            Step step = new CombineClues().TryApply(c, grid);
+
+            Assert.AreEqual("Ari estaba cenando y si había alguien en la cafetería, no estaba cenando, así que Ari no estaba en la cafetería.", step.Text);
+            Assert.IsFalse(grid.IsPossible(1, Category.Place, 1));
+
+            step = new CombineClues().TryApply(c, grid);
+
+            Assert.AreEqual("Luna estaba en la cafetería y quien estaba en la cafetería no estaba cenando, así que Luna no estaba cenando.", step.Text);
+            Assert.IsFalse(grid.IsPossible(2, Category.Activity, 1));
         }
 
         // Josep, Ari y Luna en 3 lugares, con una actividad de más por si la necesito

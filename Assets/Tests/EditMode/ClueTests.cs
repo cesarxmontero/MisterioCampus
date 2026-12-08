@@ -12,7 +12,18 @@ namespace Misterio.Tests
             Assert.AreEqual("Quien estaba en la cafetería estaba cenando.", c.Clues[2].GetText(c));
             Assert.AreEqual("Josep estaba en una videollamada.", c.Clues[3].GetText(c));
             Assert.AreEqual("Luna estaba en la residencia.", c.Clues[5].GetText(c));
-            Assert.AreEqual("Nadie estaba leyendo en la biblioteca.", new RelationClue(0, 3, false).GetText(c));
+            Assert.AreEqual("Quien estaba en la biblioteca no estaba leyendo.", new RelationClue(0, 3, false).GetText(c));
+        }
+
+        [Test]
+        public void Texts_NegativeRelation_PlaceCouldBeEmpty()
+        {
+            CaseDefinition c = ExampleCases.Basic();
+            Assert.AreEqual("Quien estaba en la cafetería no estaba cenando.", new RelationClue(1, 1, false).GetText(c));
+            c.Suspects.Remove("Lucia");
+            Assert.AreEqual("Si había alguien en la cafetería, no estaba cenando.", new RelationClue(1, 1, false).GetText(c));
+            Assert.AreEqual("Quien estaba en la biblioteca no estaba leyendo.", new RelationClue(0, 3, false).GetText(c));
+            Assert.AreEqual("Quien estaba en la cafetería estaba cenando.", new RelationClue(1, 1, true).GetText(c));
         }
 
         [Test]
@@ -82,7 +93,7 @@ namespace Misterio.Tests
         [Test]
         public void RelationClue_Negative_OnlyActsWhenThePlaceIsKnown()
         {
-            // Nadie estaba leyendo en la biblioteca
+            // Quien estaba en la biblioteca no estaba leyendo
             CaseGrid grid = new CaseGrid(4, 4, 4);
             RelationClue clue = new RelationClue(0, 3, false);
 
