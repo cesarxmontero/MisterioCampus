@@ -104,6 +104,23 @@ namespace Misterio.Tests
             }
         }
 
+        [TestCase(Difficulty.Normal)]
+        [TestCase(Difficulty.Hard)]
+        public void GeneratedCases_NoTwoAskTheSame(Difficulty difficulty)
+        {
+            for (int seed = 0; seed < 200; seed++)
+            {
+                GeneratedCase generated;
+                CluePlacement placement;
+                List<Confrontation> plan = Plan(difficulty, seed, out generated, out placement);
+                for (int i = 0; i < plan.Count; i++)
+                {
+                    for (int j = i + 1; j < plan.Count; j++)
+                        Assert.IsFalse(plan[i].Target == plan[j].Target && plan[i].Category == plan[j].Category, difficulty + ", semilla " + seed);
+                }
+            }
+        }
+
         [Test]
         public void SameSeed_SameConfrontations()
         {

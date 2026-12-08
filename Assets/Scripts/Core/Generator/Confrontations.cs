@@ -65,7 +65,7 @@ namespace Misterio.Core
                 int done = -1;
                 foreach (int i in waiting)
                 {
-                    next = Choose(c, placement, grid, open, holders[i], kept[i], random);
+                    next = Choose(c, placement, grid, open, plan, holders[i], kept[i], random);
                     if (next != null)
                     {
                         done = i;
@@ -82,7 +82,7 @@ namespace Misterio.Core
         }
 
         // Elige qué pregunta el sospechoso
-        static Confrontation Choose(CaseDefinition c, CluePlacement placement, CaseGrid grid, List<int> open, int holder, int clue, System.Random random)
+        static Confrontation Choose(CaseDefinition c, CluePlacement placement, CaseGrid grid, List<int> open, List<Confrontation> plan, int holder, int clue, System.Random random)
         {
             List<Confrontation> deduced = new List<Confrontation>();
             List<Confrontation> stated = new List<Confrontation>();
@@ -92,6 +92,8 @@ namespace Misterio.Core
                 {
                     int value = grid.OnlyOption(target, category);
                     if (value == -1 || (category == Category.Place && value == c.CrimePlace))
+                        continue;
+                    if (Asked(plan, target, category))
                         continue;
                     if (Stated(c, placement.BySuspect[holder], target, category, value))
                         continue;
@@ -107,6 +109,17 @@ namespace Misterio.Core
             if (stated.Count > 0)
                 return stated[random.Next(stated.Count)];
             return null;
+        }
+
+        // true si alguien del plan ya pregunta eso
+        static bool Asked(List<Confrontation> plan, int target, Category category)
+        {
+            foreach (Confrontation other in plan)
+            {
+                if (other.Target == target && other.Category == category)
+                    return true;
+            }
+            return false;
         }
 
         // true si alguna de esas pistas lo dice tal cual
