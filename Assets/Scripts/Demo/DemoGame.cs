@@ -25,6 +25,8 @@ public class DemoGame : MonoBehaviour
     [Header("Pantallas")]
     [SerializeField] GameObject startScreen;
     [SerializeField] TMP_InputField seedInput; // para repetir un caso, en la pantalla de inicio
+    [SerializeField] GameObject quitButton;    // el de cerrar que en la web no sirve
+    [SerializeField] TMP_Text versionText;
     [SerializeField] GameObject hud;
     [SerializeField] GameObject notebookScreen;
     [SerializeField] GameObject endScreen;
@@ -79,6 +81,8 @@ public class DemoGame : MonoBehaviour
 
     void Start()
     {
+        quitButton.SetActive(Application.platform != RuntimePlatform.WebGLPlayer);
+        versionText.text = "v" + Application.version; // la version por si acaso
         ShowStart();
     }
 
