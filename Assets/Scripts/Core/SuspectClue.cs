@@ -45,5 +45,14 @@ namespace Misterio.Core
                 text += c.Activities[Value];
             return text + ".";
         }
+
+        // Si la dice el propio sospechoso va en primera persona
+        public override string GetText(CaseDefinition c, int speaker)
+        {
+            string text = GetText(c);
+            if (speaker == Suspect)
+                text = "Yo" + text.Substring(c.Suspects[Suspect].Length);
+            return text;
+        }
     }
 }

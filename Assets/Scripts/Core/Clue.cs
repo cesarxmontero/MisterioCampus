@@ -12,5 +12,11 @@ namespace Misterio.Core
 
         // Frase que lee el jugador
         public abstract string GetText(CaseDefinition c);
+
+        // La frase dicha por un sospechoso, por defecto la misma
+        public virtual string GetText(CaseDefinition c, int speaker)
+        {
+            return GetText(c);
+        }
     }
 }

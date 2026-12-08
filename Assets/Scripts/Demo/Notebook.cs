@@ -25,7 +25,9 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     const string HeaderColor = "#2A2420";
     const string SourceColor = "#24418F";
     const string SureColor = "#AD3829";
-    const string CrossedColor = "#7080AD";
+    const string CrossedColor = "#24418F";
+    const string NoteColor = "#5C5047";
+    const string TitleFont = "Alegreya-Regular SDF";
     static readonly Color OpenTabColor = new Color32(239, 228, 206, 255);   // #EFE4CE
     static readonly Color ClosedTabColor = new Color32(201, 185, 148, 255); // #C9B994
 
@@ -159,23 +161,28 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     // Cada pista sale con quién o qué la dio delante, como en los diálogos
     void WriteClues()
     {
-        string text = "<color=" + HeaderColor + "><b>" + title + "</b></color>  <size=80%>" + found.Count + " de " + currentCase.Clues.Count + " pistas</size>\n";
-        text += "<size=85%><i>Quien estaba en la biblioteca a las 23:00 robó el libro. Cada uno estaba en un sitio distinto y haciendo algo distinto.</i></size>\n\n";
+        string text = Title(title) + "<pos=70%>" + found.Count + " de " + currentCase.Clues.Count + " pistas\n";
+        text += "<font=\"" + TitleFont + "\"><size=80%><color=" + NoteColor + "><i>Quien estaba en la biblioteca a las 23:00 robó el libro. Cada uno estaba en un sitio distinto y haciendo algo distinto.</i></color></size></font>\n\n";
         if (found.Count == 0)
             text += "Todavía no has encontrado ninguna. Busca por el campus.";
         for (int i = 0; i < found.Count; i++)
         {
-            text += (i + 1) + ". <color=" + SourceColor + "><b>" + sources[i] + "</b></color>   "
+            text += (i + 1) + ". <color=" + SourceColor + ">" + sources[i] + ":</color> "
                 + currentCase.Clues[found[i]].GetText(currentCase) + "\n";
         }
         // quién se guarda algo y qué hay que enseñarle
         foreach (Confrontation confrontation in warned)
         {
             if (!found.Contains(confrontation.Clue))
-                text += "\n<size=80%><b>" + currentCase.Suspects[confrontation.Suspect] + "</b> se guarda algo. Te lo dirá si le dices "
-                    + confrontation.Question(currentCase) + ".</size>";
+                text += "\n<color=" + SureColor + ">* " + currentCase.Suspects[confrontation.Suspect] + " se guarda algo. Te lo dirá si le dices "
+                    + confrontation.Question(currentCase) + ".</color>";
         }
         cluesText.text = text;
+    }
+
+    static string Title(string text)
+    {
+        return "<font=\"" + TitleFont + "\"><b><i>" + text + "</i></b></font>";
     }
 
     // El culpable es quien esté en la biblioteca
@@ -193,13 +200,18 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     // alineamos los nombres
     void WriteGrid()
     {
-        string text = "<color=" + HeaderColor + "><b>Hoja de deducción</b></color>  <size=80%>pulsa para tachar</size>\n";
+        string text = Title("Hoja de deducción") + "  " + Note("pulsa para tachar") + "\n";
         for (int s = 0; s < currentCase.Suspects.Count; s++)
         {
-            text += "\n<b>" + currentCase.Suspects[s] + "</b><pos=120>" + ValuesLine(s, "p", currentCase.Places, crossedPlace) + "\n";
-            text += "<pos=120>" + ValuesLine(s, "a", currentCase.Activities, crossedActivity) + "\n";
+            text += "\n<size=125%>" + currentCase.Suspects[s] + "</size><indent=120>" + ValuesLine(s, "p", currentCase.Places, crossedPlace) + "</indent>\n";
+            text += Note("qué hacía") + "<indent=120>" + ValuesLine(s, "a", currentCase.Activities, crossedActivity) + "</indent>\n";
         }
         gridText.text = text;
+    }
+
+    static string Note(string text)
+    {
+        return "<font=\"" + TitleFont + "\"><size=75%><color=" + NoteColor + "><i>" + text + "</i></color></size></font>";
     }
 
     // Una línea de la hoja. Cada nombre va dentro de un enlace para poder pulsarlo
@@ -217,13 +229,13 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         for (int v = 0; v < names.Count; v++)
         {
             if (v > 0)
-                line += "   ";
+                line += " · ";
 
             string name = names[v];
             if (crossed[suspect, v])
                 name = "<color=" + CrossedColor + "><s>" + name + "</s></color>";
             else if (left == 1)
-                name = "<color=" + SureColor + "><b>" + name + "</b></color>";
+                name = "<color=" + SureColor + "><u>" + name + "</u></color>"; // sin negrita, que ensancha y mueve la línea
 
             line += "<link=\"" + kind + "_" + suspect + "_" + v + "\">" + name + "</link>";
         }

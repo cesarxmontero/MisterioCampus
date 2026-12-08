@@ -14,6 +14,17 @@ namespace Misterio.Tests
             Assert.AreEqual("Luna estaba en la residencia.", c.Clues[5].GetText(c));
             Assert.AreEqual("Nadie estaba leyendo en la biblioteca.", new RelationClue(0, 3, false).GetText(c));
         }
+
+        [Test]
+        public void Texts_SaidBySuspect()
+        {
+            CaseDefinition c = ExampleCases.Basic();
+            Assert.AreEqual("Yo no estaba en la biblioteca.", c.Clues[0].GetText(c, 0));
+            Assert.AreEqual("Josep no estaba en la biblioteca.", c.Clues[0].GetText(c, 2));
+            Assert.AreEqual("Yo estaba en una videollamada.", c.Clues[3].GetText(c, 0));
+            Assert.AreEqual("Luna estaba en la residencia.", c.Clues[5].GetText(c, 0));
+            Assert.AreEqual("Quien estaba en la cafetería estaba cenando.", c.Clues[2].GetText(c, 1));
+        }
         
         [Test]
         public void SuspectClue_PositiveAndNegative()

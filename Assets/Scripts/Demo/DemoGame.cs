@@ -200,7 +200,7 @@ public class DemoGame : MonoBehaviour
         // libreta en blanco y las pistas repartidas por el campus
         found.Clear();
         sources.Clear();
-        notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + ", " + LevelNames[level]);
+        notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + " · " + LevelNames[level]);
         NameSuspects();
         PlaceSuspects(seed);
         PlaceClues(placement, seed);
@@ -371,7 +371,7 @@ public class DemoGame : MonoBehaviour
         else if (clue != -1)
         {
             Note(clue, spot.Source);
-            yield return StartCoroutine(bubble.Write(spot.Head, side, ClueText(clue)));
+            yield return StartCoroutine(bubble.Write(spot.Head, side, SaidBy(spot, clue)));
 
             // si ya solo le queda la que se guarda, pregunta
             if (kept != null && NextClue(spot) == -1)
@@ -390,7 +390,7 @@ public class DemoGame : MonoBehaviour
         else
         {
             messageText.text = "Esto ya lo tienes en la libreta.";
-            yield return StartCoroutine(bubble.Write(spot.Head, side, ClueText(spot.Clues[spot.Clues.Count - 1])));
+            yield return StartCoroutine(bubble.Write(spot.Head, side, SaidBy(spot, spot.Clues[spot.Clues.Count - 1])));
         }
 
         spot.MarkFound(NextClue(spot) == -1 && KeptBy(spot) == null);
@@ -440,7 +440,7 @@ public class DemoGame : MonoBehaviour
         else
         {
             Note(kept.Clue, spot.Source);
-            answer = "Eso es. " + ClueText(kept.Clue);
+            answer = "Eso es. " + SaidBy(spot, kept.Clue);
         }
         yield return StartCoroutine(bubble.Write(spot.Head, side, answer));
     }
@@ -456,6 +456,12 @@ public class DemoGame : MonoBehaviour
     string ClueText(int clue)
     {
         return currentCase.Clues[clue].GetText(currentCase);
+    }
+
+    // La pista como la dice quien habla
+    string SaidBy(ClueSpot spot, int clue)
+    {
+        return currentCase.Clues[clue].GetText(currentCase, currentCase.Suspects.IndexOf(spot.Source));
     }
 
     // La primera pista de ese sitio que todavía no está en la libreta

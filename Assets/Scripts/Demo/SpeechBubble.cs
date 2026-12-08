@@ -194,8 +194,6 @@ public class SpeechBubble : MonoBehaviour
         nameTag.pivot = new Vector2(right, 0f);
         nameTag.anchoredPosition = new Vector2(side < 0 ? -TagInset : TagInset, -TagOverlap);
         nameTag.localRotation = Quaternion.Euler(0f, 0f, side < 0 ? -TagTilt : TagTilt);
-        // animacion
-        nameTag.localScale = Vector3.one * Mathf.Lerp(1.3f, 1f, (Time.time - shownAt - PopTime) / PopTime);
     }
 
     // Ajusta el tamaño al texto
