@@ -2469,7 +2469,7 @@ Transform:
   m_GameObject: {fileID: 171509860}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 7.1, y: 2.2, z: 0}
+  m_LocalPosition: {x: 0, y: 2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -9361,7 +9361,7 @@ Transform:
   m_GameObject: {fileID: 626114739}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 9.2, y: 2.2, z: 0}
+  m_LocalPosition: {x: 0, y: 2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11157,6 +11157,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClueSpot
   dot: {fileID: 1736140664}
+  pitch: 1.15
   drawings: []
   names: []
 --- !u!1 &739230046
@@ -18413,7 +18414,7 @@ Transform:
   m_GameObject: {fileID: 892909338}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.6, y: 2.2, z: 0}
+  m_LocalPosition: {x: 0, y: 2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -18705,7 +18706,7 @@ Transform:
   m_GameObject: {fileID: 906187242}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 2.1, y: 2.2, z: 0}
+  m_LocalPosition: {x: 0, y: 2.2, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -27098,6 +27099,7 @@ MonoBehaviour:
   next: {fileID: 1957201582}
   nameTag: {fileID: 1236162203}
   nameText: {fileID: 261037430}
+  pitch: 1
 --- !u!1 &1099631078
 GameObject:
   m_ObjectHideFlags: 0
@@ -27796,6 +27798,77 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1166346047}
   m_CullTransparentMesh: 1
+--- !u!1 &1168121917
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1168121918}
+  - component: {fileID: 1168121919}
+  m_Layer: 0
+  m_Name: Sonido
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1168121918
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1168121917}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.17578, y: -0.4824, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1168121919
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1168121917}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b872b7afb9df70045a6192e66629dc0d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Sound
+  menuMusic: {fileID: 8300000, guid: 03c9e5dbb4ab77848b3d06ce0f06112d, type: 3}
+  gameMusic: {fileID: 8300000, guid: 68b18d619882eb34cbc2b08a429cbf27, type: 3}
+  menuVolume: 0.6
+  gameVolume: 0.35
+  steps:
+  - {fileID: 8300000, guid: a2f69941a7a13a7419124170723802e2, type: 3}
+  - {fileID: 8300000, guid: 063021537f02908428bb9881e4063ca0, type: 3}
+  - {fileID: 8300000, guid: a4017976256578d48bd3a12e40e0e5ba, type: 3}
+  - {fileID: 8300000, guid: d5cb3dea087505841a13076880156ef9, type: 3}
+  - {fileID: 8300000, guid: 954def7351b12614eb6d1ea8b964c35b, type: 3}
+  door: {fileID: 8300000, guid: 723f438052eb5904491d7605f0e8a81d, type: 3}
+  notebookOpen: {fileID: 8300000, guid: a0bdd9fa0c219874aa77c4f867681bbd, type: 3}
+  notebookClose: {fileID: 8300000, guid: c05ea6c528d6f1142a51d12f3277e1ed, type: 3}
+  page: {fileID: 8300000, guid: 60b1d15801a55094f8923b3c06b41513, type: 3}
+  pencil:
+  - {fileID: 8300000, guid: 74783e03de72d194e929cb7dc3702995, type: 3}
+  - {fileID: 8300000, guid: 813e2a26546a51642837e37d8181ef0b, type: 3}
+  - {fileID: 8300000, guid: 5a42274f7185e8f44bb7667cddb4a2c7, type: 3}
+  clue: {fileID: 8300000, guid: 4918571f4129e014ba672814c7cb759c, type: 3}
+  wrong: {fileID: 8300000, guid: 75bb308aef5b9d94f96ff48e5cabfc8f, type: 3}
+  stamp: {fileID: 8300000, guid: 043f2b8bc3c91724f8c6c3700144e77c, type: 3}
+  select: {fileID: 8300000, guid: 0ba4d2b936b2aaa4da3d188861c6c37d, type: 3}
+  click: {fileID: 8300000, guid: 8b14132d6e233f446b1ee3795b86899b, type: 3}
+  voice: {fileID: 8300000, guid: 8e00d3a848d61484b9234ded4d820e52, type: 3}
+  effectsVolume: 0.8
+  stepsVolume: 0.2
+  voiceVolume: 0.25
 --- !u!1 &1169982218
 GameObject:
   m_ObjectHideFlags: 0
@@ -37181,6 +37254,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClueSpot
   dot: {fileID: 984718194}
+  pitch: 1.25
   drawings: []
   names: []
 --- !u!1 &1834784758
@@ -39722,6 +39796,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClueSpot
   dot: {fileID: 1341698895}
+  pitch: 0.95
   drawings: []
   names: []
 --- !u!1 &1991501816
@@ -40319,6 +40394,7 @@ MonoBehaviour:
   next: {fileID: 1877115511}
   nameTag: {fileID: 0}
   nameText: {fileID: 0}
+  pitch: 1
 --- !u!114 &2031598446
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -40837,6 +40913,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ClueSpot
   dot: {fileID: 1648955044}
+  pitch: 0.85
   drawings: []
   names: []
 --- !u!1 &2092667810
@@ -41535,3 +41612,4 @@ SceneRoots:
   - {fileID: 722967705}
   - {fileID: 263165333}
   - {fileID: 969384971}
+  - {fileID: 1168121918}

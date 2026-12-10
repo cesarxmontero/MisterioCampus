@@ -90,12 +90,16 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     // Los botones de las pestañas
     public void ShowCluesTab()
     {
+        if (showReport)
+            Sound.Play(Sound.Effect.Page);
         showReport = false;
         Refresh();
     }
 
     public void ShowReportTab()
     {
+        if (!showReport)
+            Sound.Play(Sound.Effect.Page);
         showReport = true;
         Refresh();
     }
@@ -115,6 +119,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         if (link == -1)
             return;
         Toggle(gridText.textInfo.linkInfo[link].GetLinkID());
+        Sound.Play(Sound.Effect.Pencil);
         Refresh();
     }
 
@@ -138,6 +143,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
             report.PlaceOf[s] = rows[s].Place;
             report.ActivityOf[s] = rows[s].Activity;
         }
+        Sound.Play(Sound.Effect.Pencil);
         problem = null;
         Refresh();
     }

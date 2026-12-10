@@ -14,6 +14,7 @@ public class ClueSpot : Interactable
 
     string source; // quién da las pistas (sospechoso o indicio)
     [SerializeField] Transform dot; 
+    [SerializeField] float pitch = 1f; // el tono la voz
     Vector3 dotSize; // tamaño del brillo
     float facing = 1f; // 1 izquierda -1 derecha
     Transform body;
@@ -32,6 +33,7 @@ public class ClueSpot : Interactable
     List<int> clues = new List<int>();
 
     public string Source => source;
+    public float Pitch => pitch;
     public List<int> Clues => clues;
     public bool IsEvidence => drawings.Length > 0;
     public override string Verb => IsEvidence ? "Mirar" : "Hablar";

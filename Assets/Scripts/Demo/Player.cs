@@ -16,6 +16,7 @@ public class Player : MonoBehaviour
     SpriteRenderer sprite;
     float baseY;
     float walkTime;
+    int steps;
     Vector3 baseScale;
 
     void Awake()
@@ -49,6 +50,12 @@ public class Player : MonoBehaviour
         else
             walkTime = 0f;
         position.y = baseY + Mathf.Abs(Mathf.Sin(walkTime * 10f)) * 0.08f;
+
+        // un paso cada vez que vuelve al suelo
+        int landed = (int)(walkTime * 10f / Mathf.PI);
+        if (landed > steps && position.x != transform.position.x)
+            Sound.Play(Sound.Effect.Step);
+        steps = landed;
 
         transform.position = position;
 

@@ -164,6 +164,7 @@ public class DemoGame : MonoBehaviour
         endScreen.SetActive(false);
         player.CanMove = false;
         SetFade(0f);
+        Sound.Music(false);
     }
 
     // El botón de salir de la pantalla de inicio
@@ -220,6 +221,8 @@ public class DemoGame : MonoBehaviour
         Deselect();
         messageText.text = "A y D para andar, E para usar y Tab para la libreta.";
         startedAt = Time.time;
+        Sound.Play(Sound.Effect.Click);
+        Sound.Music(true);
     }
 
     // Campus
@@ -365,6 +368,7 @@ public class DemoGame : MonoBehaviour
         {
             spot.Face(player.transform.position.x, false);
             bubble.SetName(spot.Source); // nombre en la burbuja
+            bubble.SetPitch(spot.Pitch); // y su voz
             spot.Speak(bubble);
         }
         int side = spot.transform.position.x < player.transform.position.x ? -1 : 1;
@@ -444,6 +448,7 @@ public class DemoGame : MonoBehaviour
         {
             failedConfrontations++;
             failedAt[kept] = found.Count;
+            Sound.Play(Sound.Effect.Wrong);
             messageText.text = "Respuesta equivocada.";
             answer = "Eso no es verdad.";
             if (Locked(kept))
@@ -467,6 +472,7 @@ public class DemoGame : MonoBehaviour
         sources.Add(source);
         messageText.text = "Pista " + found.Count + " de " + currentCase.Clues.Count + " en la libreta.";
         notebookBump.Play();
+        Sound.Play(Sound.Effect.Clue);
     }
 
     string ClueText(int clue)
@@ -539,6 +545,7 @@ public class DemoGame : MonoBehaviour
     {
         changingPlace = true;
         player.CanMove = false;
+        Sound.Play(Sound.Effect.Door);
         for (float t = 0f; t < 1f; t += Time.deltaTime / FadeTime)
         {
             SetFade(t);
@@ -579,6 +586,7 @@ public class DemoGame : MonoBehaviour
     {
         if (talking || changingPlace)
             return; // en mitad de una conversación o de un fundido no se abre
+        Sound.Play(Sound.Effect.NotebookOpen);
         notebookScreen.SetActive(true);
         prompt.Hide();
         notebook.Refresh();
@@ -588,6 +596,7 @@ public class DemoGame : MonoBehaviour
 
     public void CloseNotebook()
     {
+        Sound.Play(Sound.Effect.NotebookClose);
         notebookScreen.SetActive(false);
         player.CanMove = true;
         Deselect();
@@ -599,6 +608,7 @@ public class DemoGame : MonoBehaviour
         string problem = notebook.Report.Problem(currentCase);
         if (problem != null)
         {
+            Sound.Play(Sound.Effect.Wrong);
             notebook.ShowProblem(problem);
             return;
         }
@@ -623,6 +633,7 @@ public class DemoGame : MonoBehaviour
     // El botón de los pasos
     public void ToggleSteps()
     {
+        Sound.Play(Sound.Effect.Page);
         showSteps = !showSteps;
         WriteEnd();
         Deselect();
@@ -640,6 +651,7 @@ public class DemoGame : MonoBehaviour
             yield return null;
         }
         stamp.localScale = Vector3.one;
+        Sound.Play(Sound.Effect.Stamp); // suena al caer
     }
     void WriteEnd()
     {

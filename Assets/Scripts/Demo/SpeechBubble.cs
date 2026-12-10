@@ -28,6 +28,7 @@ public class SpeechBubble : MonoBehaviour
     [SerializeField] GameObject next;    // la E 
     [SerializeField] RectTransform nameTag; // etiqueta nombre
     [SerializeField] TMP_Text nameText;
+    [SerializeField] float pitch = 1f;   // tono las voces
 
     float rightPadding;  // el margen derecho del texto que hay puesto en la escena
 
@@ -78,6 +79,12 @@ public class SpeechBubble : MonoBehaviour
         nameText.text = name;
     }
 
+    // su voz
+    public void SetPitch(float newPitch)
+    {
+        pitch = newPitch;
+    }
+
     // Escribe el texto letra a letra. Con E o un clic sale entero de golpe
     public IEnumerator Write(Vector3 newHead, int newSide, string message, bool wait = true)
     {
@@ -85,6 +92,7 @@ public class SpeechBubble : MonoBehaviour
         text.ForceMeshUpdate();
         int total = text.textInfo.characterCount;
         float letters = 0f;
+        int shown = 0;
         text.maxVisibleCharacters = 0;
         typing = true;
         while (letters < total)
@@ -95,6 +103,10 @@ public class SpeechBubble : MonoBehaviour
             else
                 letters += LettersPerSecond * Time.deltaTime;
             text.maxVisibleCharacters = (int)letters;
+            // pitido con cada letra nueva
+            if ((int)letters > shown && letters < total)
+                Sound.Voice(pitch);
+            shown = (int)letters;
         }
         typing = false;
         if (!wait)
@@ -113,16 +125,22 @@ public class SpeechBubble : MonoBehaviour
         while (true)
         {
             yield return null;
+            int before = chosen;
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
             {
                 if (keyboard.eKey.wasPressedThisFrame)
+                {
+                    Sound.Play(Sound.Effect.Click);
                     yield break;
+                }
                 if (keyboard.wKey.wasPressedThisFrame || keyboard.upArrowKey.wasPressedThisFrame)
                     chosen = (chosen + options.Count - 1) % options.Count;
                 if (keyboard.sKey.wasPressedThisFrame || keyboard.downArrowKey.wasPressedThisFrame)
                     chosen = (chosen + 1) % options.Count;
             }
+            if (chosen != before)
+                Sound.Play(Sound.Effect.Select); // con el teclado
 
             // cada opción
             Mouse mouse = Mouse.current;
@@ -135,6 +153,7 @@ public class SpeechBubble : MonoBehaviour
                     if (mouse.leftButton.wasPressedThisFrame)
                     {
                         chosen = over;
+                        Sound.Play(Sound.Effect.Click);
                         yield break;
                     }
                     if (mouse.delta.ReadValue() != Vector2.zero) // con el ratón quieto manda el teclado
