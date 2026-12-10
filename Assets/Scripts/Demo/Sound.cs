@@ -31,6 +31,7 @@ public class Sound : MonoBehaviour
     [SerializeField] AudioClip click;
     [SerializeField] AudioClip voice;   // el pitido de cada letra de las burbujas
     [SerializeField] float effectsVolume = 0.8f;
+    [SerializeField] float doorVolume = 0.5f; 
     [SerializeField] float stepsVolume = 0.3f;
     [SerializeField] float voiceVolume = 0.25f;
 
@@ -144,8 +145,9 @@ public class Sound : MonoBehaviour
             return;
         }
         AudioClip clip = Clip(effect);
+        float volume = effect == Effect.Door ? effectsVolume * doorVolume : effectsVolume;
         if (clip != null)
-            effects.PlayOneShot(clip, effectsVolume);
+            effects.PlayOneShot(clip, volume);
     }
 
     AudioClip Clip(Effect effect)

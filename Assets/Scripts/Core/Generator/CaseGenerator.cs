@@ -6,8 +6,8 @@ namespace Misterio.Core
     public static class CaseGenerator
     {
         public static readonly string[] SuspectNames = { "Josep", "Ari", "Luna", "Lucía" }; // con estos se monta el caso pero luego se cambian
-        public static readonly string[] BoyNames = { "Josep", "Nil", "Yeray", "Carlos", "Victor", "Jaime", "Jordi" };
-        public static readonly string[] GirlNames = { "Ari", "Luna", "Lucía", "Belén", "Ainara", "Marta", "Itziar", "Paula", "Ruth" };
+        public static readonly string[] BoyNames = { "Josep", "Nil", "Yeray", "Carlos", "Victor", "Jaime", "Jordi", "Adri" };
+        public static readonly string[] GirlNames = { "Ari", "Luna", "Lucía", "Belén", "Ainara", "Marta", "Itziar", "Paula", "Ruth", "Valeria", "Julia", "Mireia", "Noelia" };
         static readonly string[] PlaceNames = { "la biblioteca", "la cafetería", "el laboratorio", "la residencia" };
         static readonly string[] ActivityNames = { "estudiando", "cenando", "en una videollamada", "leyendo", "escuchando música", "dibujando" };
 

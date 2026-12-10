@@ -27862,12 +27862,13 @@ MonoBehaviour:
   - {fileID: 8300000, guid: 5a42274f7185e8f44bb7667cddb4a2c7, type: 3}
   clue: {fileID: 8300000, guid: 4918571f4129e014ba672814c7cb759c, type: 3}
   wrong: {fileID: 8300000, guid: 75bb308aef5b9d94f96ff48e5cabfc8f, type: 3}
-  stamp: {fileID: 8300000, guid: 043f2b8bc3c91724f8c6c3700144e77c, type: 3}
+  stamp: {fileID: 8300000, guid: cfbc16baf08325c458dc73805a754407, type: 3}
   select: {fileID: 8300000, guid: 0ba4d2b936b2aaa4da3d188861c6c37d, type: 3}
   click: {fileID: 8300000, guid: 8b14132d6e233f446b1ee3795b86899b, type: 3}
   voice: {fileID: 8300000, guid: 8e00d3a848d61484b9234ded4d820e52, type: 3}
-  effectsVolume: 0.8
-  stepsVolume: 0.2
+  effectsVolume: 0.75
+  doorVolume: 0.4
+  stepsVolume: 0.15
   voiceVolume: 0.25
 --- !u!1 &1169982218
 GameObject:
