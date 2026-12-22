@@ -27,6 +27,7 @@ public class DemoGame : MonoBehaviour
     [SerializeField] TMP_InputField seedInput; // para repetir un caso, en la pantalla de inicio
     [SerializeField] GameObject quitButton;    // el de cerrar que en la web no sirve
     [SerializeField] TMP_Text versionText;
+    [SerializeField] GameObject creditsPanel;
     [SerializeField] GameObject hud;
     [SerializeField] GameObject notebookScreen;
     [SerializeField] GameObject endScreen;
@@ -99,6 +100,12 @@ public class DemoGame : MonoBehaviour
         // En la pantalla de inicio E empieza en normal, y en la final vuelve al inicio
         if (startScreen.activeSelf)
         {
+            if (creditsPanel.activeSelf)
+            {
+                if (keyboard.eKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+                    ToggleCredits();
+                return;
+            }
             if (keyboard.eKey.wasPressedThisFrame)
                 StartGame(1);
             return;
@@ -164,12 +171,21 @@ public class DemoGame : MonoBehaviour
         bubble.Hide();
         playerBubble.Hide();
         startScreen.SetActive(true);
+        creditsPanel.SetActive(false);
         hud.SetActive(false);
         notebookScreen.SetActive(false);
         endScreen.SetActive(false);
         player.CanMove = false;
         SetFade(0f);
         Sound.Music(false);
+    }
+
+    // El botón de créditos los abre y los cierra
+    public void ToggleCredits()
+    {
+        Sound.Play(Sound.Effect.Page);
+        creditsPanel.SetActive(!creditsPanel.activeSelf);
+        Deselect();
     }
 
     // El botón de salir de la pantalla de inicio
@@ -617,7 +633,7 @@ public class DemoGame : MonoBehaviour
     {
         string problem = notebook.Report.Problem(currentCase);
         if (asking)
-            problem = "Estás en mitad de una conversación.";
+            problem = "Contesta primero, que estás en mitad de una conversación.";
         if (problem != null)
         {
             Sound.Play(Sound.Effect.Wrong);
