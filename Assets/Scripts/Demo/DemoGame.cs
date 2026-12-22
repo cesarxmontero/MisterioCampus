@@ -75,6 +75,7 @@ public class DemoGame : MonoBehaviour
     int current;        // la sala en la que está el jugador
     bool changingPlace; // true mientras dura el fundido
     bool talking;       // true mientras dura una conversación
+    bool asking;        // true mientras el jugador elige la respuesta
     Report endReport;   // el informe presentado
     bool showSteps;
     float startedAt;    // cuando empieza
@@ -92,7 +93,7 @@ public class DemoGame : MonoBehaviour
         FitCamera();
 
         Keyboard keyboard = Keyboard.current;
-        if (keyboard == null || changingPlace || talking)
+        if (keyboard == null || changingPlace || (talking && !asking))
             return;
 
         // En la pantalla de inicio E empieza en normal, y en la final vuelve al inicio
@@ -124,6 +125,8 @@ public class DemoGame : MonoBehaviour
                 CloseNotebook();
             return;
         }
+        if (asking)
+            return; // las opciones las lleva la burbuja
 
         // Lo que está más cerca enseña la E, y con E se usa
         Interactable nearest = NearestInteractable();
@@ -155,6 +158,8 @@ public class DemoGame : MonoBehaviour
     {
         StopAllCoroutines(); // por si quedaba algoa medias
         talking = false;
+        asking = false;
+        playerBubble.Paused = false;
         changingPlace = false;
         bubble.Hide();
         playerBubble.Hide();
@@ -432,8 +437,10 @@ public class DemoGame : MonoBehaviour
         for (int v = 0; v < count; v++)
             options.Add(Capitalize(ValueText(kept.Category, v)));
         options.Add("Todavía no lo sé");
-        messageText.text = "W y S o el ratón para elegir, E para contestar.";
+        messageText.text = "W y S o el ratón para elegir, E para contestar y Tab para la libreta.";
+        asking = true;
         yield return StartCoroutine(playerBubble.Choose(player.Head, -side, options));
+        asking = false;
 
         // lo elegido se queda a la vista mientras contesta
         int chosen = playerBubble.Chosen;
@@ -584,11 +591,13 @@ public class DemoGame : MonoBehaviour
 
     public void OpenNotebook()
     {
-        if (talking || changingPlace)
-            return; // en mitad de una conversación o de un fundido no se abre
+        if ((talking && !asking) || changingPlace)
+            return; // en mitad de una conversación no se abre, solo cuando toca contestar
+        playerBubble.Paused = true;
         Sound.Play(Sound.Effect.NotebookOpen);
         notebookScreen.SetActive(true);
         prompt.Hide();
+        notebook.ClearProblem();
         notebook.Refresh();
         player.CanMove = false;
         Deselect();
@@ -598,7 +607,8 @@ public class DemoGame : MonoBehaviour
     {
         Sound.Play(Sound.Effect.NotebookClose);
         notebookScreen.SetActive(false);
-        player.CanMove = true;
+        playerBubble.Paused = false;
+        player.CanMove = !talking;
         Deselect();
     }
 
@@ -606,6 +616,8 @@ public class DemoGame : MonoBehaviour
     public void PresentReport()
     {
         string problem = notebook.Report.Problem(currentCase);
+        if (asking)
+            problem = "Estás en mitad de una conversación.";
         if (problem != null)
         {
             Sound.Play(Sound.Effect.Wrong);

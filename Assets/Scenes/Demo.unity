@@ -38102,7 +38102,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: -80, y: -68}
+  m_SizeDelta: {x: -80, y: -40}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &1865489653
 MonoBehaviour:
@@ -38126,9 +38126,10 @@ MonoBehaviour:
       m_Calls: []
   m_text: "Durante las vacaciones de Navidad, a las 23:00, se fue la luz en el campus.
     Cuando volvi\xF3, faltaba un libro de la biblioteca. A esa hora solo quedaban
-    unos pocos estudiantes por all\xED.\n\nHabla con ellos, busca pistas por el campus
+    unos pocos estudiantes por all\xED.\nHabla con ellos, busca pistas por el campus
     y ap\xFAntalas en tu libreta. Quien estaba en la biblioteca cuando se fue la
-    luz es quien rob\xF3 el libro."
+    luz es quien rob\xF3 el libro.\nCada uno estaba en un sitio distinto y haciendo
+    algo distinto."
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 3a421f31efa62704bb095d7c5722238d, type: 2}
   m_sharedMaterial: {fileID: -7657719103306215229, guid: 3a421f31efa62704bb095d7c5722238d, type: 2}
@@ -38155,8 +38156,8 @@ MonoBehaviour:
   m_faceColor:
     serializedVersion: 2
     rgba: 4294967295
-  m_fontSize: 28
-  m_fontSizeBase: 28
+  m_fontSize: 26
+  m_fontSizeBase: 26
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -38170,7 +38171,7 @@ MonoBehaviour:
   m_wordSpacing: 0
   m_lineSpacing: 0
   m_lineSpacingMax: 0
-  m_paragraphSpacing: 0
+  m_paragraphSpacing: 120
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 1
   m_wordWrappingRatios: 0.4

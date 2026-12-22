@@ -112,6 +112,12 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         Refresh();
     }
 
+    // Al abrir la libreta el aviso de antes ya no vale
+    public void ClearProblem()
+    {
+        problem = null;
+    }
+
     // Unity lo llama al hacer clic en la libreta. Si se ha pulsado un nombre de la hoja se tacha o se destacha
     public void OnPointerClick(PointerEventData eventData)
     {

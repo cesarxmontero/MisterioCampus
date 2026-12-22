@@ -41,6 +41,7 @@ public class SpeechBubble : MonoBehaviour
 
     public int Chosen => chosen; // la opción elegida en Choose
     public bool Typing => typing; // mientras van saliendo las letras
+    public bool Paused; // con la libreta abierta no se elige nada
 
     RectTransform Box => (RectTransform)transform;
 
@@ -125,6 +126,8 @@ public class SpeechBubble : MonoBehaviour
         while (true)
         {
             yield return null;
+            if (Paused)
+                continue;
             int before = chosen;
             Keyboard keyboard = Keyboard.current;
             if (keyboard != null)
