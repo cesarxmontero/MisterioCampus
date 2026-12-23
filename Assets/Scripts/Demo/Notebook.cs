@@ -38,6 +38,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     List<Confrontation> warned; // lo que el jugador ya sabe que se guardan los sospechosos
     bool[,] crossedPlace;    // [sospechoso, lugar]
     bool[,] crossedActivity; // [sospechoso, actividad]
+    HashSet<int> crossedClues = new HashSet<int>(); // las pistas ya usadas
     Report report;
     bool showReport; // si a la izquierda sale el informe en vez de las pistas
     string problem;  // por qué no se ha podido presentar el informe
@@ -61,6 +62,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         warned = warnedClues;
         crossedPlace = new bool[c.Suspects.Count, c.Places.Count];
         crossedActivity = new bool[c.Suspects.Count, c.Activities.Count];
+        crossedClues.Clear();
         report = new Report(c.Suspects.Count);
         showReport = false;
         problem = null;
@@ -121,10 +123,16 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     // Unity lo llama al hacer clic en la libreta. Si se ha pulsado un nombre de la hoja se tacha o se destacha
     public void OnPointerClick(PointerEventData eventData)
     {
+        TMP_Text page = gridText;
         int link = TMP_TextUtilities.FindIntersectingLink(gridText, eventData.position, null);
+        if (link == -1 && !showReport)
+        {
+            page = cluesText;
+            link = TMP_TextUtilities.FindIntersectingLink(cluesText, eventData.position, null);
+        }
         if (link == -1)
             return;
-        Toggle(gridText.textInfo.linkInfo[link].GetLinkID());
+        Toggle(page.textInfo.linkInfo[link].GetLinkID());
         Sound.Play(Sound.Effect.Pencil);
         Refresh();
     }
@@ -133,6 +141,13 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     void Toggle(string id)
     {
         string[] parts = id.Split('_');
+        if (parts[0] == "c") // una pista
+        {
+            int clue = int.Parse(parts[1]);
+            if (!crossedClues.Remove(clue))
+                crossedClues.Add(clue);
+            return;
+        }
         int suspect = int.Parse(parts[1]);
         int value = int.Parse(parts[2]);
         if (parts[0] == "p")
@@ -174,13 +189,15 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     void WriteClues()
     {
         string text = Title(title) + "<pos=70%>" + found.Count + " de " + currentCase.Clues.Count + " pistas\n";
-        text += "<font=\"" + TitleFont + "\"><size=80%><color=" + NoteColor + "><i>Quien estaba en la biblioteca a las 23:00 robó el libro. Cada uno estaba en un sitio distinto y haciendo algo distinto.</i></color></size></font>\n\n";
+        text += "<font=\"" + TitleFont + "\"><size=80%><color=" + NoteColor + "><i>Quien estaba en la biblioteca a las 23:00 robó el libro. Cada uno estaba en un sitio distinto y haciendo algo distinto. Pulsa una pista para tacharla.</i></color></size></font>\n\n";
         if (found.Count == 0)
             text += "Todavía no has encontrado ninguna. Busca por el campus.";
         for (int i = 0; i < found.Count; i++)
         {
-            text += (i + 1) + ". <color=" + SourceColor + ">" + sources[i] + ":</color> "
-                + currentCase.Clues[found[i]].GetText(currentCase) + "\n";
+            string clue = currentCase.Clues[found[i]].GetText(currentCase);
+            if (crossedClues.Contains(found[i]))
+                clue = "<color=" + CrossedColor + "><s>" + clue + "</s></color>";
+            text += (i + 1) + ". <color=" + SourceColor + ">" + sources[i] + ":</color> <link=\"c_" + found[i] + "\">" + clue + "</link>\n";
         }
         // quién se guarda algo y qué hay que enseñarle
         foreach (Confrontation confrontation in warned)
@@ -188,8 +205,19 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
             if (!found.Contains(confrontation.Clue))
                 text += "\n<color=" + SureColor + ">* " + currentCase.Suspects[confrontation.Suspect] + " se guarda algo. Te lo dirá si le dices "
                     + confrontation.Question(currentCase) + ".</color>";
+            else // ya se lo ha contestado bien
+                text += "\n<color=" + SourceColor + ">* Confirmado, " + Answer(confrontation) + " a las 23:00.</color>";
         }
         cluesText.text = text;
+    }
+
+    // Lo que se le ha contestado, por ejemplo "Noelia estaba en la cafetería"
+    string Answer(Confrontation confrontation)
+    {
+        string text = currentCase.Suspects[confrontation.Target] + " estaba ";
+        if (confrontation.Category == Category.Place)
+            return text + "en " + currentCase.Places[confrontation.Value];
+        return text + currentCase.Activities[confrontation.Value];
     }
 
     static string Title(string text)
@@ -215,7 +243,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         string text = Title("Hoja de deducción") + "  " + Note("pulsa para tachar") + "\n";
         for (int s = 0; s < currentCase.Suspects.Count; s++)
         {
-            text += "\n<size=125%>" + currentCase.Suspects[s] + "</size><indent=120>" + ValuesLine(s, "p", currentCase.Places, crossedPlace) + "</indent>\n";
+            text += "\n<size=125%>" + currentCase.Suspects[s] + "</size><indent=120>" + ValuesLine(s, "p", currentCase.Places, crossedPlace) + "</indent><line-height=150%>\n</line-height>";
             text += Note("qué hacía") + "<indent=120>" + ValuesLine(s, "a", currentCase.Activities, crossedActivity) + "</indent>\n";
         }
         gridText.text = text;
