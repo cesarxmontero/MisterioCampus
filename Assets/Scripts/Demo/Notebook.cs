@@ -11,6 +11,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
 {
     [SerializeField] TMP_Text cluesText;
     [SerializeField] TMP_Text gridText;
+    [SerializeField] GameObject hintPanel; // el papel donde sale la ayuda
 
     [Header("Pestañas")]
     [SerializeField] Image cluesTab;
@@ -32,6 +33,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     static readonly Color ClosedTabColor = new Color32(201, 185, 148, 255); // #C9B994
 
     CaseDefinition currentCase;
+    Solution solution;
     string title; // por ejemplo "Caso 48213, Normal"
     List<int> found;
     List<string> sources;
@@ -42,8 +44,11 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     Report report;
     bool showReport; // si a la izquierda sale el informe en vez de las pistas
     string problem;  // por qué no se ha podido presentar el informe
+    string lastHint; // para no contar dos veces la misma ayuda
+    int hintsUsed;
 
     public Report Report => report;
+    public int HintsUsed => hintsUsed;
 
     void Awake()
     {
@@ -53,9 +58,10 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
     }
 
     // Deja la libreta en blanco para este caso. foundClues, foundSources y warnedClues son las listas que va llenando el juego
-    public void Setup(CaseDefinition c, List<int> foundClues, List<string> foundSources, List<Confrontation> warnedClues, string caseTitle)
+    public void Setup(CaseDefinition c, Solution caseSolution, List<int> foundClues, List<string> foundSources, List<Confrontation> warnedClues, string caseTitle)
     {
         currentCase = c;
+        solution = caseSolution;
         title = caseTitle;
         found = foundClues;
         sources = foundSources;
@@ -66,6 +72,9 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         report = new Report(c.Suspects.Count);
         showReport = false;
         problem = null;
+        lastHint = null;
+        hintsUsed = 0;
+        hintPanel.SetActive(false);
 
         // una frase por sospechoso, las que sobran se esconden
         for (int s = 0; s < rows.Length; s++)
@@ -114,10 +123,25 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
         Refresh();
     }
 
-    // Al abrir la libreta el aviso de antes ya no vale
+    // Al abrir la libreta el aviso y la ayuda de antes ya no valen
     public void ClearProblem()
     {
         problem = null;
+        hintPanel.SetActive(false);
+    }
+
+    // El botón de ayuda. El solucionador sigue desde lo que hay tachado en la hoja
+    public void AskHint()
+    {
+        Hint hint = Hint.Next(currentCase, solution, found, crossedPlace, crossedActivity);
+        if (hint.Helps && hint.Text != lastHint)
+        {
+            hintsUsed++;
+            lastHint = hint.Text;
+        }
+        hintPanel.SetActive(true);
+        hintPanel.GetComponentInChildren<TMP_Text>().text = "<color=" + HeaderColor + ">" + hint.Text + "</color>";
+        Sound.Play(Sound.Effect.Page);
     }
 
     // Unity lo llama al hacer clic en la libreta. Si se ha pulsado un nombre de la hoja se tacha o se destacha
@@ -148,6 +172,7 @@ public class Notebook : MonoBehaviour, IPointerClickHandler
                 crossedClues.Add(clue);
             return;
         }
+        hintPanel.SetActive(false); // la hoja ha cambiado
         int suspect = int.Parse(parts[1]);
         int value = int.Parse(parts[2]);
         if (parts[0] == "p")

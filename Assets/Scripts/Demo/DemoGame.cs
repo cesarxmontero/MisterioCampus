@@ -227,7 +227,7 @@ public class DemoGame : MonoBehaviour
         // libreta en blanco y las pistas repartidas por el campus
         found.Clear();
         sources.Clear();
-        notebook.Setup(currentCase, found, sources, warned, "Caso " + seed + " · " + LevelNames[level]);
+        notebook.Setup(currentCase, solution, found, sources, warned, "Caso " + seed + " · " + LevelNames[level]);
         NameSuspects();
         PlaceSuspects(seed);
         PlaceClues(placement, seed);
@@ -689,13 +689,15 @@ public class DemoGame : MonoBehaviour
         ShowCulprit(currentCase.Suspects[culprit]);
         // abajo las pistas y el tiempo, la dificultad solo si la activo
         endFooter.text = found.Count + " de " + currentCase.Clues.Count + " pistas · " + Duration(caseTime);
+        if (notebook.HintsUsed > 0)
+            endFooter.text += " · " + notebook.HintsUsed + (notebook.HintsUsed == 1 ? " ayuda" : " ayudas");
         if (showDifficulty)
             endFooter.text += " · dificultad " + humanResult.TotalCost();
         string text = "<size=75%><color=" + GrayColor + "><b><uppercase><cspace=0.12em>Informe del caso " + currentSeed + " · " + LevelNames[currentLevel] + "</cspace></uppercase></b></color></size>\n";
 
         if (showSteps)
         {
-            text += "<b>Cómo se resolvía</b>  <size=70%><color=" + GrayColor + ">" + humanResult.Steps.Count + " pasos</color></size>\n<size=80%>";
+            text += "<b>Cómo se resolvía</b>  <size=70%><color=" + GrayColor + ">" + humanResult.Steps.Count + " pasos</color></size>\n" + Analysis() + "<size=80%>";
             for (int i = 0; i < humanResult.Steps.Count; i++)
                 text += (i + 1) + ". " + humanResult.Steps[i].Text + "\n";
             endText.text = text + "</size>";
@@ -727,6 +729,36 @@ public class DemoGame : MonoBehaviour
                 + Answer(currentCase.Activities, endReport.ActivityOf[s], solution.ActivityOf[s]) + "</color></font></size>\n";
         }
         endText.text = text;
+    }
+
+    // La dificultad del caso y de dónde sale calculado pr solucionador humano
+    string Analysis()
+    {
+        LevelSettings settings = LevelSettings.For((Difficulty)currentLevel);
+        string range = "de " + settings.MinCost + " a " + settings.MaxCost;
+        if ((Difficulty)currentLevel == Difficulty.Hard)
+            range = "de " + settings.MinCost + " en adelante"; // el máximo de difícil es solo un tope
+
+        // cuántas veces sale cada técnica
+        List<string> names = new List<string>();
+        List<int> counts = new List<int>();
+        foreach (Step step in humanResult.Steps)
+        {
+            int i = names.IndexOf(step.TechniqueName);
+            if (i == -1)
+            {
+                names.Add(step.TechniqueName);
+                counts.Add(0);
+                i = names.Count - 1;
+            }
+            counts[i]++;
+        }
+        string techniques = "";
+        for (int i = 0; i < names.Count; i++)
+            techniques += (i > 0 ? " · " : "") + names[i] + " " + counts[i];
+
+        return "<size=80%><b>Dificultad " + humanResult.TotalCost() + "</b>, el nivel " + LevelNames[currentLevel].ToLower() + " va " + range + "\n"
+            + techniques + "\nCadena más larga, " + humanResult.LongestChain() + " pasos</size>\n\n";
     }
 
     // Lo que puso el jugador. Si está mal lo corrige

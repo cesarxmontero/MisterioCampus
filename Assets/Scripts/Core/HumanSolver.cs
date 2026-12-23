@@ -56,7 +56,7 @@ namespace Misterio.Core
         }
 
         // Prueba las técnicas en orden y devuelve el primer paso que encuentre
-        static Step NextStep(CaseDefinition c, CaseGrid grid)
+        public static Step NextStep(CaseDefinition c, CaseGrid grid)
         {
             foreach (Technique technique in Techniques)
             {
@@ -68,7 +68,7 @@ namespace Misterio.Core
         }
 
         // true si a cada sospechoso le queda una sola opción de cada tipo
-        static bool IsSolved(CaseGrid grid)
+        public static bool IsSolved(CaseGrid grid)
         {
             for (int s = 0; s < grid.SuspectCount; s++)
             {
